@@ -46,7 +46,8 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
         private readonly Base64UrlEncoder $base64UrlEncoder,
         private readonly AuditLoggerInterface $auditLogger,
         private readonly DateTime $dateTime,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly CredentialIdNormalizer $credentialIdNormalizer
     ) {
     }
 
@@ -78,7 +79,7 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
      */
     private function doVerify(array $assertionResponse, ?string $remoteIp): AssertionResult
     {
-        $credentialId = $this->requireString($assertionResponse, 'id');
+        $credentialId = $this->credentialIdNormalizer->normalize($this->requireString($assertionResponse, 'id'));
         $response = $assertionResponse['response'] ?? null;
         if (!is_array($response)) {
             throw new WebAuthnVerificationException(__('The passkey response is incomplete.'));
@@ -199,6 +200,9 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
     {
         if (!$authenticatorData->isUserPresent()) {
             throw new WebAuthnVerificationException(__('User presence was not verified by the authenticator.'));
+        }
+        if (!$authenticatorData->hasValidBackupFlags()) {
+            throw new WebAuthnVerificationException(__('The passkey authenticator data is malformed.'));
         }
         if ($this->configProvider->getUserVerification() === UserVerification::REQUIRED
             && !$authenticatorData->isUserVerified()

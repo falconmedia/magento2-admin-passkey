@@ -6,6 +6,30 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- **Fail2Ban log path restricted to `var/log/*.log`.** Before, the path could point anywhere below the Magento root (for example `pub/x.php`) while the submitted username was written almost verbatim, so an admin with only configuration rights could plant PHP code via a failed login. The path is now validated on save and at write time, and the username in the log line is reduced to a safe character set so it can no longer inject an extra `ip=` field for fail2ban.
+- WebAuthn ceremonies with `crossOrigin: true` or a `topOrigin` are rejected.
+- Credential ids are canonicalised (unpadded base64url) and limited to 384 bytes on registration and login, so equivalent encodings cannot bypass the unique constraint or overflow the column.
+- Registration challenges must be bound to the registering admin; an unbound challenge is refused.
+- Authenticator data with the backup-state flag set but backup-eligible cleared is rejected.
+- RS256 keys need a modulus of at least 2048 bits and a valid odd public exponent. (L4)
+- Only known authenticator transports are stored. (input validation)
+- Post-login redirect is validated on parsed scheme, host, port and Admin path instead of a string prefix. (L5)
+- Lockout **Unlock** and trusted device **Revoke** are POST-only with form key validation. (L1)
+- The trusted-device cookie is scoped to the Admin cookie path instead of `/`. (L3, partly)
+- Branding accent colours must be hex colours, and stage image URLs with CSS-breaking characters are dropped. (L7)
+
+### Changed
+
+- `.phpunit.result.cache` is no longer tracked.
+- Docs: reverse proxy / CDN configuration for client IP detection (L2) and an anchored fail2ban filter example.
+
+### Upgrade notes
+
+- A Fail2Ban log path outside `var/log/` stops logging until you change it to a `.log` file below `var/log/`.
+- Existing trusted-device cookies with path `/` remain until they expire; new ones use the Admin path.
+
 ## [1.1.0] - 2026-11-02
 
 ### Security

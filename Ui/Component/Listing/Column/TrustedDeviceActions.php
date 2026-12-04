@@ -64,6 +64,8 @@ class TrustedDeviceActions extends Column
                     ['entity_id' => $entityId]
                 ),
                 'label' => (string) __('Revoke'),
+                // Submitted as POST with the form key by the grid actions column.
+                'post' => true,
                 'confirm' => [
                     'title' => (string) __('Revoke trusted device'),
                     'message' => (string) __('Revoke this trusted device? The browser will need to be trusted again.'),

@@ -530,3 +530,8 @@
 "Passkeys are disabled.","Passkeys zijn uitgeschakeld."
 "New passkey registered on your Admin account","Nieuwe passkey geregistreerd op je Admin-account"
 "Password login is disabled. Please sign in with your passkey.","Inloggen met wachtwoord is uitgeschakeld. Log in met je passkey."
+"The passkey credential id is invalid.","De passkey-credential-ID is ongeldig."
+"Cross-origin passkey requests are not allowed.","Passkey-verzoeken vanaf een ander domein zijn niet toegestaan."
+"The passkey RSA key is too weak.","De RSA-sleutel van de passkey is te zwak."
+"The Fail2Ban log path must be a .log file below var/log/, for example var/log/adminpasskey_fail2ban.log.","Het Fail2Ban-logpad moet een .log-bestand onder var/log/ zijn, bijvoorbeeld var/log/adminpasskey_fail2ban.log."
+"Path relative to the Magento root. Must be a .log file below var/log/ (e.g. var/log/adminpasskey_fail2ban.log).","Pad relatief aan de Magento-root. Moet een .log-bestand onder var/log/ zijn (bijv. var/log/adminpasskey_fail2ban.log)."

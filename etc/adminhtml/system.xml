@@ -477,7 +477,8 @@
                 </field>
                 <field id="log_path" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Fail2Ban Log Path</label>
-                    <comment>Filesystem path (relative to the Magento root) for Fail2Ban-compatible log lines.</comment>
+                    <comment>Path relative to the Magento root. Must be a .log file below var/log/ (e.g. var/log/adminpasskey_fail2ban.log).</comment>
+                    <backend_model>FalconMedia\AdminPasskey\Model\Config\Backend\Fail2BanLogPath</backend_model>
                     <depends><field id="enabled">1</field></depends>
                 </field>
             </group>

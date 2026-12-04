@@ -44,9 +44,36 @@ trade-off against online password guessing. Mitigations:
   by another admin, by `bin/magento adminpasskey:lockouts:unlock` or via recovery mode.
 - Keep the lockout duration short.
 
+### Reverse proxies and CDNs
+
+IP lockouts, the per-IP rate limit on the passkey endpoints (30 requests per
+minute by default) and the Fail2Ban log all use the client IP that Magento's
+`Magento\Framework\HTTP\PhpEnvironment\RemoteAddress` reports. Behind a load
+balancer, Varnish or a CDN this is the proxy address unless Magento is told which
+header carries the real client IP. Without that, all visitors share one bucket,
+so one attacker can rate-limit or lock out everyone. Configure it in your
+project's `app/etc/di.xml` (only list headers that your proxy always overwrites):
+
+```xml
+<type name="Magento\Framework\HTTP\PhpEnvironment\RemoteAddress">
+    <arguments>
+        <argument name="alternativeHeaders" xsi:type="array">
+            <item name="x-forwarded-for" xsi:type="string">HTTP_X_FORWARDED_FOR</item>
+        </argument>
+        <argument name="trustedProxies" xsi:type="array">
+            <item name="lb" xsi:type="string">10.0.0.10</item>
+        </argument>
+    </arguments>
+</type>
+```
+
+The rate limiter is cache-based and deliberately fails open when the cache is
+unavailable, so a cache outage never locks every admin out. The durable lockout
+table still applies in that case.
+
 ## Admin UI
 
-**Reports → Admin Passkey → Lockouts** shows currently locked accounts.
+**Reports → Admin Passkey → Lockouts** shows currently locked accounts. The **Unlock** row action is sent as a POST request with the Admin form key.
 
 ACL: `FalconMedia_AdminPasskey::lockouts`
 

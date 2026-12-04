@@ -20,6 +20,7 @@ use FalconMedia\AdminPasskey\Model\WebAuthn\Base64UrlEncoder;
 use FalconMedia\AdminPasskey\Model\WebAuthn\ChallengeGuard;
 use FalconMedia\AdminPasskey\Model\WebAuthn\ClientDataParser;
 use FalconMedia\AdminPasskey\Model\WebAuthn\CoseKeyConverter;
+use FalconMedia\AdminPasskey\Model\WebAuthn\CredentialIdNormalizer;
 use FalconMedia\AdminPasskey\Model\WebAuthn\Exception\WebAuthnVerificationException;
 use FalconMedia\AdminPasskey\Model\WebAuthn\SignatureVerifier;
 use FalconMedia\AdminPasskey\Model\WebAuthn\RelyingPartyProvider;
@@ -278,7 +279,8 @@ class AssertionVerificationServiceTest extends TestCase
             new Base64UrlEncoder(),
             $this->auditLogger,
             $dateTime,
-            $this->createMock(LoggerInterface::class)
+            $this->createMock(LoggerInterface::class),
+            new CredentialIdNormalizer(new Base64UrlEncoder())
         );
     }
 

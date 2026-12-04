@@ -65,6 +65,21 @@ class CoseKeyConverterTest extends TestCase
         $this->assertSame($details['rsa']['n'], openssl_pkey_get_details($public)['rsa']['n']);
     }
 
+    public function testWeakRsaKeyRejected(): void
+    {
+        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 1024]);
+        $details = openssl_pkey_get_details($key);
+        $cose = (string) CBOREncoder::encode([
+            1 => 3,
+            3 => -257,
+            -1 => new CBORByteString((string) $details['rsa']['n']),
+            -2 => new CBORByteString((string) $details['rsa']['e']),
+        ]);
+
+        $this->expectException(WebAuthnVerificationException::class);
+        $this->converter->toPem($cose);
+    }
+
     public function testUnsupportedAlgorithmRejected(): void
     {
         $cose = (string) CBOREncoder::encode([

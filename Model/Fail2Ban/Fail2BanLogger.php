@@ -29,6 +29,11 @@ class Fail2BanLogger implements Fail2BanLoggerInterface
      */
     private const DIR_PERMISSIONS = 0750;
 
+    /**
+     * Allowed log path (relative to the Magento root): a *.log file below var/log/.
+     */
+    public const ALLOWED_PATH_PATTERN = '#^var/log/[A-Za-z0-9._\-/]+\.log$#';
+
     public function __construct(
         private readonly ConfigProvider $configProvider,
         private readonly Fail2BanLineFormatter $formatter,
@@ -102,7 +107,12 @@ class Fail2BanLogger implements Fail2BanLoggerInterface
             return null;
         }
 
-        if (str_contains($relative, "\0") || str_contains($relative, '..')) {
+        // Only plain *.log files below var/log/ are allowed. Any other location (for
+        // example pub/*.php) would let attacker-influenced log lines end up in a
+        // web-reachable or executable file.
+        if (str_contains($relative, "\0") || str_contains($relative, '..')
+            || preg_match(self::ALLOWED_PATH_PATTERN, $relative) !== 1
+        ) {
             $this->logger->warning('AdminPasskey Fail2Ban log path rejected as unsafe.');
 
             return null;

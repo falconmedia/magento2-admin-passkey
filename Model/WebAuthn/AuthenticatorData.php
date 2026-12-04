@@ -23,6 +23,8 @@ class AuthenticatorData
      */
     public const FLAG_USER_PRESENT = 0x01;
     public const FLAG_USER_VERIFIED = 0x04;
+    public const FLAG_BACKUP_ELIGIBLE = 0x08;
+    public const FLAG_BACKUP_STATE = 0x10;
     public const FLAG_ATTESTED_CREDENTIAL_DATA = 0x40;
     public const FLAG_EXTENSION_DATA = 0x80;
 
@@ -124,5 +126,16 @@ class AuthenticatorData
     public function hasAttestedCredentialData(): bool
     {
         return ($this->flags & self::FLAG_ATTESTED_CREDENTIAL_DATA) !== 0;
+    }
+
+    /**
+     * Whether the backup flags are consistent (BS may only be set when BE is set).
+     *
+     * @return bool
+     */
+    public function hasValidBackupFlags(): bool
+    {
+        return ($this->flags & self::FLAG_BACKUP_STATE) === 0
+            || ($this->flags & self::FLAG_BACKUP_ELIGIBLE) !== 0;
     }
 }

@@ -71,6 +71,44 @@ class AdminSessionCreatorTest extends TestCase
         );
     }
 
+    /**
+     * @return array<string,array{0:string,1:bool}>
+     */
+    public static function redirectProvider(): array
+    {
+        return [
+            'admin page' => ['https://shop.example/admin/sales/order/', true],
+            'admin root' => ['https://shop.example/admin/', true],
+            'other host' => ['https://evil.example/admin/', false],
+            'host prefix trick' => ['https://shop.example.evil.example/admin/', false],
+            'userinfo trick' => ['https://shop.example@evil.example/admin/', false],
+            'scheme downgrade' => ['http://shop.example/admin/', false],
+            'other port' => ['https://shop.example:8443/admin/', false],
+            'outside admin path' => ['https://shop.example/customer/account/', false],
+            'backslash' => ['https://shop.example/admin/\\evil.example', false],
+            'dot segments' => ['https://shop.example/admin/../customer/', false],
+            'admin prefix lookalike' => ['https://shop.example/adminx/', false],
+            'newline' => ["https://shop.example/admin/\nfoo", false],
+            'relative' => ['/admin/', false],
+            'javascript' => ['javascript:alert(1)', false],
+        ];
+    }
+
+    /**
+     * @dataProvider redirectProvider
+     */
+    public function testResolveRedirectUrlOnlyAllowsAdminUrls(string $url, bool $allowed): void
+    {
+        $this->backendUrl->method('getBaseUrl')->willReturn('https://shop.example/');
+        $this->backendUrl->method('getAreaFrontName')->willReturn('admin');
+        $this->backendUrl->method('getStartupPageUrl')->willReturn('admin/dashboard');
+        $this->backendUrl->method('getUrl')->willReturn('https://shop.example/admin/dashboard/');
+
+        $resolved = $this->adminSessionCreator->resolveRedirectUrl($url);
+
+        $this->assertSame($allowed ? $url : 'https://shop.example/admin/dashboard/', $resolved);
+    }
+
     public function testUserVerifiedLoginGrantsTfaAccessWhenTwoFactorAuthIsEnabled(): void
     {
         $user = $this->getMockBuilder(User::class)

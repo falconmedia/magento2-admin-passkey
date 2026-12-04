@@ -112,7 +112,32 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
     private function isSafeAdminUrl(string $url): bool
     {
         $baseUrl = $this->backendUrl->getBaseUrl();
+        if ($baseUrl === '' || preg_match('/[\x00-\x20\x7F\\\\]/', $url) === 1) {
+            return false;
+        }
 
-        return $baseUrl !== '' && str_starts_with($url, $baseUrl);
+        $target = parse_url($url);
+        $base = parse_url($baseUrl);
+        if (!is_array($target) || !is_array($base)
+            || isset($target['user']) || isset($target['pass'])
+            || !isset($target['scheme'], $target['host'], $base['scheme'], $base['host'])
+        ) {
+            return false;
+        }
+
+        // getBaseUrl() is the store link URL without the Admin front name, so the
+        // allowed prefix is "<base path>/<admin front name>/".
+        $frontName = trim((string) $this->backendUrl->getAreaFrontName(), '/');
+        $basePath = rtrim($base['path'] ?? '', '/') . '/' . ($frontName !== '' ? $frontName . '/' : '');
+        $targetPath = $target['path'] ?? '/';
+        if (preg_match('#(^|/)\.{1,2}(/|$)#', $targetPath) === 1) {
+            return false;
+        }
+
+        return strtolower($target['scheme']) === strtolower($base['scheme'])
+            && strtolower($target['host']) === strtolower($base['host'])
+            && ($target['port'] ?? null) === ($base['port'] ?? null)
+            && str_starts_with($targetPath, $basePath)
+            && !str_starts_with($targetPath, '//');
     }
 }
