@@ -27,7 +27,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Upgrade notes
 
-- A Fail2Ban log path outside `var/log/` stops logging until you change it to a `.log` file below `var/log/`.
+- **Breaking (Fail2Ban log path):** only a `.log` file below `var/log/` is accepted. No manual action is needed: `bin/magento setup:upgrade` runs the data patch `ResetUnsafeFail2BanLogPath`, which resets any other stored value to `var/log/adminpasskey_fail2ban.log`, and at runtime a disallowed value also falls back to that default (with a warning in `system.log`). If a fail2ban jail read the old location, point its `logpath` to the new file.
 - Existing trusted-device cookies with path `/` remain until they expire; new ones use the Admin path.
 
 ## [1.1.0] - 2026-11-02

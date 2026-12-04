@@ -30,6 +30,11 @@ class Fail2BanLogger implements Fail2BanLoggerInterface
     private const DIR_PERMISSIONS = 0750;
 
     /**
+     * Safe default used when the configured path is empty or not allowed.
+     */
+    public const DEFAULT_LOG_PATH = 'var/log/adminpasskey_fail2ban.log';
+
+    /**
      * Allowed log path (relative to the Magento root): a *.log file below var/log/.
      */
     public const ALLOWED_PATH_PATTERN = '#^var/log/[A-Za-z0-9._\-/]+\.log$#';
@@ -60,9 +65,6 @@ class Fail2BanLogger implements Fail2BanLoggerInterface
             }
 
             $absolutePath = $this->resolveSafePath($this->configProvider->getFail2BanLogPath());
-            if ($absolutePath === null) {
-                return;
-            }
 
             $line = $this->formatter->format(
                 $this->dateTime->gmtDate(),
@@ -94,17 +96,17 @@ class Fail2BanLogger implements Fail2BanLoggerInterface
     /**
      * Resolve a configured relative path to a safe absolute path under the Magento root.
      *
-     * Rejects empty values, null bytes and any parent-directory traversal so a
-     * misconfiguration can never write outside the Magento installation.
+     * Only a *.log file below var/log/ is used. An empty or disallowed value falls
+     * back to {@see self::DEFAULT_LOG_PATH}, so logging never stops after an upgrade.
      *
      * @param string $configuredPath
-     * @return string|null Absolute path, or null when the path is unsafe/empty.
+     * @return string Absolute path.
      */
-    private function resolveSafePath(string $configuredPath): ?string
+    private function resolveSafePath(string $configuredPath): string
     {
         $relative = ltrim(trim($configuredPath), '/');
         if ($relative === '') {
-            return null;
+            $relative = self::DEFAULT_LOG_PATH;
         }
 
         // Only plain *.log files below var/log/ are allowed. Any other location (for
@@ -113,9 +115,11 @@ class Fail2BanLogger implements Fail2BanLoggerInterface
         if (str_contains($relative, "\0") || str_contains($relative, '..')
             || preg_match(self::ALLOWED_PATH_PATTERN, $relative) !== 1
         ) {
-            $this->logger->warning('AdminPasskey Fail2Ban log path rejected as unsafe.');
-
-            return null;
+            // Keep logging (fail2ban jails keep working) but only to the safe default.
+            $this->logger->warning(
+                'AdminPasskey Fail2Ban log path is not allowed; using ' . self::DEFAULT_LOG_PATH . ' instead.'
+            );
+            $relative = self::DEFAULT_LOG_PATH;
         }
 
         $root = rtrim($this->directoryList->getRoot(), '/');

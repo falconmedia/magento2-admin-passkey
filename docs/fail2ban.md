@@ -11,7 +11,7 @@ Write parseable log lines for external Fail2Ban jails to consume.
 | Field | Default | Description |
 |-------|---------|-------------|
 | Enable Fail2Ban Logging | Yes | Write Fail2Ban-compatible log entries on failed logins and lockouts. |
-| Fail2Ban Log Path | `var/log/adminpasskey_fail2ban.log` | Path relative to the Magento root. Must be a `.log` file below `var/log/`; other locations are refused on save and ignored at runtime. |
+| Fail2Ban Log Path | `var/log/adminpasskey_fail2ban.log` | Path relative to the Magento root. Must be a `.log` file below `var/log/`; other locations are refused on save. An older stored value outside `var/log/` is reset to the default by `setup:upgrade` and falls back to the default at runtime. |
 
 ## Log format
 
