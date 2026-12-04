@@ -22,6 +22,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Confirm with passkey instead of "Your Password".** On Admin forms that ask for the current password (My Account, users, roles, integrations, passkey registration) admins with an active passkey click Save and confirm with a user-verified passkey. The server accepts a single-use, 5-minute token bound to the signed-in admin in place of the password; "Use my password instead" restores the required password field.
+
 - **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `10080` = one week, `0` = off, max. 525600 = one year). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. Trusted devices never skip passkey, password or 2FA.
 
 ### Fixed

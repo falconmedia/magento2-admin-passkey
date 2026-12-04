@@ -40,6 +40,23 @@ Permanently disables the passkey. The credential cannot be used for login afterw
 
 Managing your own passkeys requires access to the Admin account page. Revoking or viewing other users' passkeys may require additional permissions depending on your Magento role setup.
 
+## Confirm with passkey instead of "Your Password"
+
+Magento asks for **Your Password** before sensitive changes (My Account, users, roles, integrations, registering a new passkey). Admins with an active passkey no longer have to type it:
+
+1. The **Your Password** field is hidden and no longer required in the browser.
+2. Click **Save** as usual. The browser asks for your passkey (fingerprint, face or PIN).
+3. After a successful confirmation the form is submitted.
+
+Click **Use my password instead** to show the field again; it is then required as before. The field also comes back automatically when the passkey fails or the browser has no passkey support.
+
+Security:
+
+- The confirmation needs **user verification** (PIN or biometrics) on one of **your own** passkeys, whatever the WebAuthn user-verification setting is.
+- The server issues a random one-time token, stored only as a hash in your Admin session. It is valid for 5 minutes, only for the signed-in admin, and only once. Any wrong attempt drops it.
+- The token is checked where Magento checks the password (`User::verifyIdentity()`), so Magento's own failure counting, account lock and events still apply. Without a valid token or the correct password the save is refused on the server.
+- Rate limited per admin; a locked account cannot confirm.
+
 ## Related topics
 
 - [Onboarding](onboarding.md) — mandatory first-time setup

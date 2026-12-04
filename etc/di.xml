@@ -129,6 +129,10 @@
         <plugin name="falconmedia_adminpasskey_enforce_password_fallback_policy"
                 type="FalconMedia\AdminPasskey\Plugin\Backend\Auth\EnforcePasswordFallbackPolicy"
                 sortOrder="10"/>
+        <!-- "Your Password" checks accept a single-use passkey confirmation token. -->
+        <plugin name="falconmedia_adminpasskey_accept_passkey_confirmation"
+                type="FalconMedia\AdminPasskey\Plugin\User\AcceptPasskeyConfirmation"
+                sortOrder="20"/>
     </type>
     <!--
         Magento_Security services are proxied: they are only touched when the
