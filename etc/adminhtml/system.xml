@@ -44,7 +44,7 @@
                 <field id="two_fa_fallback_enabled" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Magento 2FA for Password Login</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment>Require Magento Two-Factor Authentication after username/password login. Passkey login always replaces 2FA and skips this step.</comment>
+                    <comment>Require Magento Two-Factor Authentication after username/password login. A passkey login replaces 2FA only when the authenticator verified the user (PIN or biometrics).</comment>
                 </field>
             </group>
 

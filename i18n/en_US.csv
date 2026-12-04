@@ -496,7 +496,7 @@
 "Detected at:","Detected at:"
 "Please review the Admin Passkey audit log. If you need assistance, contact support at %email.","Please review the Admin Passkey audit log. If you need assistance, contact support at %email."
 "Enable Magento 2FA for Password Login","Enable Magento 2FA for Password Login"
-"Require Magento Two-Factor Authentication after username/password login. Passkey login always replaces 2FA and skips this step.","Require Magento Two-Factor Authentication after username/password login. Passkey login always replaces 2FA and skips this step."
+"Require Magento Two-Factor Authentication after username/password login. A passkey login replaces 2FA only when the authenticator verified the user (PIN or biometrics).","Require Magento Two-Factor Authentication after username/password login. A passkey login replaces 2FA only when the authenticator verified the user (PIN or biometrics)."
 "Login Page Design","Login Page Design"
 "Choose the Admin login page layout. Copy fields for the selected layout appear in the subsections below.","Choose the Admin login page layout. Copy fields for the selected layout appear in the subsections below."
 "Spotlight is the default passkey-first card. Split Console and Command Deck show a branded side panel.","Spotlight is the default passkey-first card. Split Console and Command Deck show a branded side panel."
