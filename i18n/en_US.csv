@@ -28,7 +28,7 @@
 "Redirect admins without a passkey to the setup wizard after login, respecting recovery exceptions.","Redirect admins without a passkey to the setup wizard after login, respecting recovery exceptions."
 "Recommend a Second Passkey","Recommend a Second Passkey"
 "Recommend registering a backup passkey at the end of the setup wizard.","Recommend registering a backup passkey at the end of the setup wizard."
-"Remember trusted browsers to reduce repeated verification.","Remember trusted browsers to reduce repeated verification."
+"Remember trusted browsers so admins stay signed in longer on their own devices.","Remember trusted browsers so admins stay signed in longer on their own devices."
 "Enable Trusted Devices","Enable Trusted Devices"
 "Trusted Device Lifetime (days)","Trusted Device Lifetime (days)"
 "Number of days a trusted device remains valid before re-verification is required.","Number of days a trusted device remains valid before re-verification is required."

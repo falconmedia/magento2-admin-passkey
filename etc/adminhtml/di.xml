@@ -48,6 +48,15 @@
         from the browser, or a forced deployed locale). Signed-in admins keep
         their own Interface Locale.
     -->
+    <!-- Trusted devices: longer Admin session (idle) lifetime on a trusted device of the signed-in admin. -->
+    <type name="Magento\Security\Model\ConfigInterface">
+        <plugin name="falconmedia_adminpasskey_trusted_device_session_lifetime"
+                type="FalconMedia\AdminPasskey\Plugin\Security\ExtendTrustedDeviceSessionLifetime"/>
+    </type>
+    <type name="Magento\Backend\Model\Auth\Session">
+        <plugin name="falconmedia_adminpasskey_trusted_device_session_cookie"
+                type="FalconMedia\AdminPasskey\Plugin\Backend\Auth\ExtendTrustedDeviceSessionCookie"/>
+    </type>
     <type name="Magento\Backend\Model\Locale\Resolver">
         <plugin name="falconmedia_adminpasskey_login_locale"
                 type="FalconMedia\AdminPasskey\Plugin\Backend\Locale\LoginLocale"

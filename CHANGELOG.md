@@ -17,8 +17,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Only known authenticator transports are stored. (input validation)
 - Post-login redirect is validated on parsed scheme, host, port and Admin path instead of a string prefix. (L5)
 - Lockout **Unlock** and trusted device **Revoke** are POST-only with form key validation. (L1)
-- The trusted-device cookie is scoped to the Admin cookie path instead of `/`. (L3, partly)
+- The trusted-device cookie is scoped to the Admin cookie path instead of `/`, and trusted devices now have a defined effect (longer Admin session, see Added). (L3)
 - Branding accent colours must be hex colours, and stage image URLs with CSS-breaking characters are dropped. (L7)
+
+### Added
+
+- **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `0` = off, max. 1440). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. Trusted devices never skip passkey, password or 2FA.
 
 ### Changed
 

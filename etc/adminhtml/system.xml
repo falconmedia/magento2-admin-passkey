@@ -180,7 +180,7 @@
 
             <group id="trusted_devices" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>Trusted Devices</label>
-                <comment>Remember trusted browsers to reduce repeated verification.</comment>
+                <comment>Remember trusted browsers so admins stay signed in longer on their own devices.</comment>
                 <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Trusted Devices</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
@@ -197,6 +197,14 @@
                     <label>Successful Logins Before Trust</label>
                     <validate>validate-number validate-greater-than-zero</validate>
                     <comment>Number of successful logins from a browser before it is remembered as a trusted device.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="session_lifetime_minutes" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Admin Session Lifetime on Trusted Devices (minutes)</label>
+                    <validate>validate-digits validate-digits-range digits-range-0-1440</validate>
+                    <comment>Idle time before an Admin session ends on a trusted device of that admin. 0 = use Magento's Admin Session Lifetime. Only applies when longer than Magento's setting; maximum 1440 (24 hours). Your session storage (Redis/files) must keep sessions at least this long.</comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>
