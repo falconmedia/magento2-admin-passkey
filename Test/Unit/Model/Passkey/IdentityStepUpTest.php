@@ -8,7 +8,7 @@ declare(strict_types=1);
 namespace FalconMedia\AdminPasskey\Test\Unit\Model\Passkey;
 
 use FalconMedia\AdminPasskey\Model\Passkey\IdentityStepUp;
-use Magento\Backend\Model\Auth\Session as AdminAuthSession;
+use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\Framework\Stdlib\DateTime\DateTime;
 use Magento\User\Model\User;
 use PHPUnit\Framework\TestCase;
@@ -33,10 +33,9 @@ class IdentityStepUpTest extends TestCase
 
     protected function setUp(): void
     {
-        $session = $this->getMockBuilder(AdminAuthSession::class)
+        $session = $this->getMockBuilder(AdminAuthSessionStub::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['getData'])
-            ->addMethods(['setData', 'getUser'])
+            ->onlyMethods(['getData', 'setData', 'getUser'])
             ->getMock();
         $session->method('setData')->willReturnCallback(function (string $key, $value) use ($session) {
             $this->sessionData[$key] = $value;

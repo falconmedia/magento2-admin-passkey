@@ -10,7 +10,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Auth;
 use FalconMedia\AdminPasskey\Model\Auth\AdminSessionCreator;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginGuard;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginRecorder;
-use Magento\Backend\Model\Auth\Session as AdminAuthSession;
+use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
 use Magento\Framework\Event\ManagerInterface as EventManagerInterface;
 use Magento\Framework\Exception\AuthenticationException;
@@ -18,6 +18,7 @@ use Magento\TwoFactorAuth\Api\TfaInterface;
 use Magento\TwoFactorAuth\Api\TfaSessionInterface;
 use Magento\User\Model\User;
 use Magento\User\Model\UserFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -26,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  */
 class AdminSessionCreatorTest extends TestCase
 {
-    private AdminAuthSession&MockObject $authSession;
+    private AdminAuthSessionStub&MockObject $authSession;
 
     private UserFactory&MockObject $userFactory;
 
@@ -46,10 +47,9 @@ class AdminSessionCreatorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->authSession = $this->getMockBuilder(AdminAuthSession::class)
+        $this->authSession = $this->getMockBuilder(AdminAuthSessionStub::class)
             ->disableOriginalConstructor()
-            ->addMethods(['setUser'])
-            ->onlyMethods(['processLogin', 'processLogout'])
+            ->onlyMethods(['setUser', 'processLogin', 'processLogout'])
             ->getMock();
         $this->userFactory = $this->createMock(UserFactory::class);
         $this->eventManager = $this->createMock(EventManagerInterface::class);
@@ -97,6 +97,7 @@ class AdminSessionCreatorTest extends TestCase
     /**
      * @dataProvider redirectProvider
      */
+    #[DataProvider('redirectProvider')]
     public function testResolveRedirectUrlOnlyAllowsAdminUrls(string $url, bool $allowed): void
     {
         $this->backendUrl->method('getBaseUrl')->willReturn('https://shop.example/');

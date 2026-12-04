@@ -148,11 +148,9 @@ class AcceptPasskeyConfirmationTest extends TestCase
         $user = $this->getMockBuilder(User::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['getId', 'hasAssigned2Role', 'reload'])
-            ->addMethods(['getLockExpires', 'getIsActive'])
             ->getMock();
+        $user->setData(['lock_expires' => $lockExpires, 'is_active' => $isActive]);
         $user->method('getId')->willReturn(7);
-        $user->method('getLockExpires')->willReturn($lockExpires);
-        $user->method('getIsActive')->willReturn($isActive);
         $user->method('hasAssigned2Role')->willReturn($hasRole ? [['role_id' => 1]] : []);
         $user->method('reload')->willReturnSelf();
 

@@ -122,11 +122,10 @@ class NativeLoginGuardTest extends TestCase
         $user = $this->getMockBuilder(User::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['getId', 'hasAssigned2Role'])
-            ->addMethods(['getLockExpires'])
             ->getMock();
+        $user->setData('lock_expires', $lockExpires);
         $user->method('getId')->willReturn(7);
         $user->method('hasAssigned2Role')->willReturn($hasRole ? [['role_id' => 1]] : false);
-        $user->method('getLockExpires')->willReturn($lockExpires);
 
         return $user;
     }

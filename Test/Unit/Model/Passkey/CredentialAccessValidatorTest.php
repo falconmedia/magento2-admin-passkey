@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace FalconMedia\AdminPasskey\Test\Unit\Model\Passkey;
 
 use FalconMedia\AdminPasskey\Model\Passkey\CredentialAccessValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,6 +26,7 @@ class CredentialAccessValidatorTest extends TestCase
     /**
      * @dataProvider ownershipProvider
      */
+    #[DataProvider('ownershipProvider')]
     public function testIsOwnedByAdmin(?int $ownerId, int $currentId, bool $expected): void
     {
         $this->assertSame($expected, $this->validator->isOwnedByAdmin($ownerId, $currentId));

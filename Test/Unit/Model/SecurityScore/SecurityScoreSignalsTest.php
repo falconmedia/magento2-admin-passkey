@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace FalconMedia\AdminPasskey\Test\Unit\Model\SecurityScore;
 
 use FalconMedia\AdminPasskey\Model\SecurityScore\SecurityScoreSignals;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,6 +19,7 @@ class SecurityScoreSignalsTest extends TestCase
     /**
      * @dataProvider ratioProvider
      */
+    #[DataProvider('ratioProvider')]
     public function testAdoptionRatio(int $total, int $withPasskey, float $expected): void
     {
         $signals = new SecurityScoreSignals(

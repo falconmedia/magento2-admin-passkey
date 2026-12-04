@@ -12,11 +12,12 @@ use FalconMedia\AdminPasskey\Api\AuditLogInterface;
 use FalconMedia\AdminPasskey\Api\Data\AuditEventInterface;
 use FalconMedia\AdminPasskey\Api\Data\AuditEventInterfaceFactory;
 use FalconMedia\AdminPasskey\Model\Audit\AuditLogger;
-use Magento\Backend\Model\Auth\Session as AdminSession;
+use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\Framework\HTTP\Header as HttpHeader;
 use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\User\Model\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,9 +51,9 @@ class AuditLoggerTest extends TestCase
     private HttpHeader&MockObject $httpHeader;
 
     /**
-     * @var AdminSession&MockObject
+     * @var AdminAuthSessionStub&MockObject
      */
-    private AdminSession&MockObject $adminSession;
+    private AdminAuthSessionStub&MockObject $adminSession;
 
     /**
      * @var AuditLogger
@@ -75,9 +76,9 @@ class AuditLoggerTest extends TestCase
             ->getMock();
         $this->remoteAddress = $this->createMock(RemoteAddress::class);
         $this->httpHeader = $this->createMock(HttpHeader::class);
-        $this->adminSession = $this->getMockBuilder(AdminSession::class)
+        $this->adminSession = $this->getMockBuilder(AdminAuthSessionStub::class)
             ->disableOriginalConstructor()
-            ->addMethods(['getUser'])
+            ->onlyMethods(['getUser'])
             ->getMock();
 
         $json = $this->createMock(Json::class);
@@ -102,6 +103,7 @@ class AuditLoggerTest extends TestCase
     /**
      * @dataProvider severityMappingProvider
      */
+    #[DataProvider('severityMappingProvider')]
     public function testResolveSeverityMapping(string $eventType, string $expectedSeverity): void
     {
         $this->assertSame($expectedSeverity, $this->auditLogger->resolveSeverity($eventType));
@@ -110,6 +112,7 @@ class AuditLoggerTest extends TestCase
     /**
      * @dataProvider severityMappingProvider
      */
+    #[DataProvider('severityMappingProvider')]
     public function testRecordAppliesMappedSeverity(string $eventType, string $expectedSeverity): void
     {
         $this->remoteAddress->method('getRemoteAddress')->willReturn(false);

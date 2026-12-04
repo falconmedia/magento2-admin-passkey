@@ -10,7 +10,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\TrustedDevice;
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
 use FalconMedia\AdminPasskey\Model\TrustedDevice\TrustedDeviceManagerInterface;
 use FalconMedia\AdminPasskey\Model\TrustedDevice\TrustedSessionLifetime;
-use Magento\Backend\Model\Auth\Session as AdminAuthSession;
+use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\User\Model\User;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +27,7 @@ class TrustedSessionLifetimeTest extends TestCase
 
     private TrustedDeviceManagerInterface&MockObject $deviceManager;
 
-    private AdminAuthSession&MockObject $authSession;
+    private AdminAuthSessionStub&MockObject $authSession;
 
     private TrustedSessionLifetime $lifetime;
 
@@ -35,9 +35,9 @@ class TrustedSessionLifetimeTest extends TestCase
     {
         $this->configProvider = $this->createMock(ConfigProvider::class);
         $this->deviceManager = $this->createMock(TrustedDeviceManagerInterface::class);
-        $this->authSession = $this->getMockBuilder(AdminAuthSession::class)
+        $this->authSession = $this->getMockBuilder(AdminAuthSessionStub::class)
             ->disableOriginalConstructor()
-            ->addMethods(['getUser'])
+            ->onlyMethods(['getUser'])
             ->getMock();
 
         $this->lifetime = new TrustedSessionLifetime(

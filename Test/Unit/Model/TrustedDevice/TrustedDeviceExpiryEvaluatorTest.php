@@ -9,6 +9,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\TrustedDevice;
 
 use FalconMedia\AdminPasskey\Api\Data\TrustedDeviceInterface;
 use FalconMedia\AdminPasskey\Model\TrustedDevice\TrustedDeviceExpiryEvaluator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +37,7 @@ class TrustedDeviceExpiryEvaluatorTest extends TestCase
     /**
      * @dataProvider neverExpiresProvider
      */
+    #[DataProvider('neverExpiresProvider')]
     public function testResolveExpiresAtReturnsNullForNonPositiveLifetime(int $lifetimeDays): void
     {
         $this->assertNull($this->evaluator->resolveExpiresAt('2026-01-01 00:00:00', $lifetimeDays));
@@ -55,6 +57,7 @@ class TrustedDeviceExpiryEvaluatorTest extends TestCase
     /**
      * @dataProvider expiredProvider
      */
+    #[DataProvider('expiredProvider')]
     public function testIsExpired(?string $expiresAt, string $now, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->isExpired($expiresAt, $now));
@@ -77,6 +80,7 @@ class TrustedDeviceExpiryEvaluatorTest extends TestCase
     /**
      * @dataProvider validProvider
      */
+    #[DataProvider('validProvider')]
     public function testIsValid(?string $status, ?string $expiresAt, string $now, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->isValid($status, $expiresAt, $now));
