@@ -60,8 +60,12 @@ class AcceptPasskeyConfirmation
         $redeemed = $this->configProvider->isEnabled()
             && $this->identityStepUp->redeem($adminUserId, (string) $passwordString);
 
+        // Native performIdentityCheck() re-reads the user before the lock check; the
+        // session user object can be stale (locked or deactivated since login).
+        $current = $this->loadCurrentState($subject);
+
         // Same lock check as native performIdentityCheck().
-        $lockExpires = $subject->getLockExpires();
+        $lockExpires = $current->getLockExpires();
         if ($lockExpires && strtotime((string) $lockExpires . ' UTC') > time()) {
             throw new UserLockedException(__('Your account is temporarily disabled. Please try again later.'));
         }
@@ -74,7 +78,7 @@ class AcceptPasskeyConfirmation
         }
 
         // Same account checks as native verifyIdentity().
-        if ((string) $subject->getIsActive() !== '1') {
+        if ((string) $current->getIsActive() !== '1') {
             throw new AuthenticationException(
                 __(
                     'The account sign-in was incorrect or your account is disabled temporarily. '
@@ -89,6 +93,20 @@ class AcceptPasskeyConfirmation
         $this->audit($adminUserId, 'success');
 
         return $subject;
+    }
+
+    /**
+     * Fresh copy of the user from the database (lock and active state).
+     *
+     * @param User $subject
+     * @return User
+     */
+    private function loadCurrentState(User $subject): User
+    {
+        $current = clone $subject;
+        $current->reload();
+
+        return $current;
     }
 
     /**
