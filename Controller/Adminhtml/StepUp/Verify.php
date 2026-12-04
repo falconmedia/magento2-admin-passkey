@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace FalconMedia\AdminPasskey\Controller\Adminhtml\StepUp;
 
+use FalconMedia\AdminPasskey\Api\AuditLoggerInterface;
 use FalconMedia\AdminPasskey\Controller\Adminhtml\AbstractPasskeyJsonAction;
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
 use FalconMedia\AdminPasskey\Model\Endpoint\JsonPayloadFactory;
@@ -89,7 +90,11 @@ class Verify extends AbstractPasskeyJsonAction implements HttpPostActionInterfac
         }
 
         try {
-            $result = $this->assertionVerificationService->verify($assertion, $this->getRemoteIp());
+            $result = $this->assertionVerificationService->verify(
+                $assertion,
+                $this->getRemoteIp(),
+                AuditLoggerInterface::EVENT_IDENTITY_STEP_UP
+            );
         } catch (WebAuthnVerificationException) {
             return $this->failure();
         }

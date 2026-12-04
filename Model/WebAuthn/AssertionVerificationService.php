@@ -54,15 +54,18 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
     /**
      * @inheritdoc
      */
-    public function verify(array $assertionResponse, ?string $remoteIp = null): AssertionResult
-    {
+    public function verify(
+        array $assertionResponse,
+        ?string $remoteIp = null,
+        string $auditEvent = AuditLoggerInterface::EVENT_PASSKEY_LOGIN
+    ): AssertionResult {
         try {
             $result = $this->doVerify($assertionResponse, $remoteIp);
-            $this->auditSuccess($result, $remoteIp);
+            $this->auditSuccess($result, $remoteIp, $auditEvent);
 
             return $result;
         } catch (WebAuthnVerificationException $e) {
-            $this->auditFailure($e->getMessage(), $remoteIp);
+            $this->auditFailure($e->getMessage(), $remoteIp, $auditEvent);
             throw $e;
         }
     }
@@ -291,11 +294,13 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
      *
      * @param AssertionResult $result
      * @param string|null $remoteIp
+     * @param string $auditEvent
      * @return void
      */
-    private function auditSuccess(AssertionResult $result, ?string $remoteIp): void
+    private function auditSuccess(AssertionResult $result, ?string $remoteIp, string $auditEvent): void
     {
         $this->audit(
+            $auditEvent,
             $result->getAdminUserId(),
             [
                 AuditLoggerInterface::CONTEXT_METADATA => ['result' => 'success'],
@@ -309,11 +314,13 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
      *
      * @param string $reason
      * @param string|null $remoteIp
+     * @param string $auditEvent
      * @return void
      */
-    private function auditFailure(string $reason, ?string $remoteIp): void
+    private function auditFailure(string $reason, ?string $remoteIp, string $auditEvent): void
     {
         $this->audit(
+            $auditEvent,
             null,
             [
                 AuditLoggerInterface::CONTEXT_SEVERITY => AuditEventInterface::SEVERITY_WARNING,
@@ -329,12 +336,13 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
     /**
      * Record a passkey-login audit event, swallowing any audit error.
      *
+     * @param string $eventType
      * @param int|null $targetAdminUserId
      * @param array<string,mixed> $context
      * @param string|null $remoteIp
      * @return void
      */
-    private function audit(?int $targetAdminUserId, array $context, ?string $remoteIp): void
+    private function audit(string $eventType, ?int $targetAdminUserId, array $context, ?string $remoteIp): void
     {
         if ($targetAdminUserId !== null) {
             $context[AuditLoggerInterface::CONTEXT_TARGET] = $targetAdminUserId;
@@ -344,7 +352,7 @@ class AssertionVerificationService implements AssertionVerificationServiceInterf
         }
 
         try {
-            $this->auditLogger->record(AuditLoggerInterface::EVENT_PASSKEY_LOGIN, $context);
+            $this->auditLogger->record($eventType, $context);
         } catch (\Throwable $e) {
             $this->logger->error(
                 'Failed to record passkey login audit event: ' . $e->getMessage(),

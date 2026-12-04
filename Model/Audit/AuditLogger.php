@@ -36,6 +36,7 @@ class AuditLogger implements AuditLoggerInterface
     private const SEVERITY_MAP = [
         self::EVENT_PASSKEY_REGISTRATION => AuditEventInterface::SEVERITY_INFO,
         self::EVENT_PASSKEY_LOGIN => AuditEventInterface::SEVERITY_INFO,
+        self::EVENT_IDENTITY_STEP_UP => AuditEventInterface::SEVERITY_INFO,
         self::EVENT_PASSWORD_LOGIN => AuditEventInterface::SEVERITY_INFO,
         self::EVENT_LOGIN_FAILED => AuditEventInterface::SEVERITY_WARNING,
         self::EVENT_PASSKEY_REVOKE => AuditEventInterface::SEVERITY_NOTICE,

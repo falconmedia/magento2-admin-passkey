@@ -54,7 +54,8 @@ Security:
 
 - The confirmation needs **user verification** (PIN or biometrics) on one of **your own** passkeys, whatever the WebAuthn user-verification setting is.
 - The server issues a random one-time token, stored only as a hash in your Admin session. It is valid for 5 minutes, only for the signed-in admin, and only once. Any wrong attempt drops it.
-- The token is checked where Magento checks the password (`User::verifyIdentity()`), so Magento's own failure counting, account lock and events still apply. Without a valid token or the correct password the save is refused on the server.
+- The token is only accepted in `User::performIdentityCheck()` (the "Your Password" check), never at login. It is not passed to Magento's `admin_user_authenticate_after` event, so it can never be stored as a password. The account lock, active and role checks still apply. Without a valid token or the correct password the save is refused on the server.
+- Confirmations are logged in the audit log as **Passkey Confirmation** (`identity_step_up`), separate from passkey logins.
 - Rate limited per admin; a locked account cannot confirm.
 
 ## Related topics

@@ -129,8 +129,33 @@ define(['jquery'], function ($) {
             $note.insertBefore($row);
         }
 
+        var prefetched = null,
+            PREFETCH_MAX_AGE_MS = 4 * 60 * 1000;
+
+        // Fetch options ahead of the click: Safari only shows the passkey prompt
+        // while the click's user activation is still fresh.
+        function prefetchOptions() {
+            prefetched = null;
+            post(config.optionsUrl).done(function (response) {
+                if (response && response.success && response.publicKey) {
+                    prefetched = {publicKey: response.publicKey, at: Date.now()};
+                }
+            });
+        }
+
+        function takeOptions() {
+            var options = prefetched;
+
+            prefetched = null;
+            if (options && Date.now() - options.at < PREFETCH_MAX_AGE_MS) {
+                return $.Deferred().resolve({success: true, publicKey: options.publicKey}).promise();
+            }
+
+            return post(config.optionsUrl);
+        }
+
         function confirmWithPasskey() {
-            return post(config.optionsUrl).then(function (response) {
+            return takeOptions().then(function (response) {
                 if (!response || !response.success || !response.publicKey) {
                     return $.Deferred().reject().promise();
                 }
@@ -163,12 +188,30 @@ define(['jquery'], function ($) {
             usePasskey($(this));
         });
 
+        /**
+         * Actions that need the current password: Save (incl. split-button
+         * options such as "Save & Activate") on every such form, and Delete
+         * only on the user edit page. Dropdown toggles are never intercepted.
+         */
+        function needsConfirmation(target) {
+            var trigger = target.closest('.page-actions button, .page-actions .item, .page-main-actions button');
+
+            if (!trigger || $(trigger).is('.action-toggle')) {
+                return null;
+            }
+            if (trigger.id === 'delete') {
+                return $('body').is('.adminhtml-user-edit') ? trigger : null;
+            }
+
+            return /^(save|activate)/.test(trigger.id || '') ? trigger : null;
+        }
+
         // Capture phase: runs before Magento's own save handlers on the button.
         document.addEventListener('click', function (event) {
-            var button = event.target.closest('.page-actions button, .page-main-actions button'),
+            var button = replaying ? null : needsConfirmation(event.target),
                 $pending;
 
-            if (!button || replaying || $(button).is('.back, #back, .reset, #reset, .action-back')) {
+            if (!button) {
                 return;
             }
 
@@ -202,5 +245,15 @@ define(['jquery'], function ($) {
                 busy = false;
             });
         }, true);
+
+        // Prefetch now and refresh before the challenge expires.
+        prefetchOptions();
+        window.setInterval(function () {
+            if ($fields.filter(function () {
+                return $(this).data('apkMode') === 'passkey';
+            }).length) {
+                prefetchOptions();
+            }
+        }, PREFETCH_MAX_AGE_MS);
     };
 });

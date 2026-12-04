@@ -65,7 +65,7 @@ class Confirm extends Template
         return (string) $this->json->serialize([
             'optionsUrl' => $this->getUrl('adminpasskey/stepup/options'),
             'verifyUrl' => $this->getUrl('adminpasskey/stepup/verify'),
-            'fieldSelector' => 'input[name="current_password"], input[name="password_confirm_current"]',
+            'fieldSelector' => 'input[name="current_password"]',
             'labels' => [
                 'hint' => (string) __('You will confirm with your passkey when you save.'),
                 'usePassword' => (string) __('Use my password instead'),

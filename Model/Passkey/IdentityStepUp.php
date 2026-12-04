@@ -82,9 +82,8 @@ class IdentityStepUp
      */
     public function redeem(int $adminUserId, string $token): bool
     {
-        $grant = $this->authSession->getData(self::SESSION_KEY);
-        // Single use: drop the grant whatever the outcome.
-        $this->authSession->setData(self::SESSION_KEY, null);
+        // Single use: read and clear in one step, whatever the outcome.
+        $grant = $this->authSession->getData(self::SESSION_KEY, true);
 
         if (!is_array($grant) || $adminUserId <= 0 || !$this->isToken($token)) {
             return false;

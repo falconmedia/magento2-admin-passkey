@@ -42,7 +42,14 @@ class IdentityStepUpTest extends TestCase
             $this->sessionData[$key] = $value;
             return $session;
         });
-        $session->method('getData')->willReturnCallback(fn ($key = '') => $this->sessionData[$key] ?? null);
+        $session->method('getData')->willReturnCallback(function ($key = '', $clear = false) {
+            $value = $this->sessionData[$key] ?? null;
+            if ($clear) {
+                unset($this->sessionData[$key]);
+            }
+
+            return $value;
+        });
         $session->method('getUser')->willReturnCallback(function () {
             $user = $this->getMockBuilder(User::class)
                 ->disableOriginalConstructor()
