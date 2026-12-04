@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace FalconMedia\AdminPasskey\Test\Unit\Model\TrustedDevice;
 
 use FalconMedia\AdminPasskey\Model\TrustedDevice\SuccessfulLoginTrustPolicy;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,7 @@ class SuccessfulLoginTrustPolicyTest extends TestCase
     /**
      * @dataProvider decisionProvider
      */
+    #[DataProvider('decisionProvider')]
     public function testShouldCreateTrustedDevice(
         bool $enabled,
         bool $alreadyTrusted,

@@ -13,6 +13,7 @@ use Magento\Backend\App\AbstractAction;
 use Magento\Backend\App\Action\Plugin\Authentication;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\RequestInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +37,7 @@ class AllowPasskeyLoginActionsTest extends TestCase
     /**
      * @dataProvider whitelistedActionProvider
      */
+    #[DataProvider('whitelistedActionProvider')]
     public function testWhitelistedActionsAreOpen(string $fullActionName): void
     {
         $request = $this->createHttpRequest($fullActionName);
@@ -46,7 +48,7 @@ class AllowPasskeyLoginActionsTest extends TestCase
     /**
      * @return array<string, array{0:string}>
      */
-    public function whitelistedActionProvider(): array
+    public static function whitelistedActionProvider(): array
     {
         return [
             'options endpoint' => ['adminpasskey_login_options'],
@@ -58,6 +60,7 @@ class AllowPasskeyLoginActionsTest extends TestCase
     /**
      * @dataProvider nonWhitelistedActionProvider
      */
+    #[DataProvider('nonWhitelistedActionProvider')]
     public function testNonWhitelistedActionsStayGated(string $fullActionName): void
     {
         $request = $this->createHttpRequest($fullActionName);
@@ -68,7 +71,7 @@ class AllowPasskeyLoginActionsTest extends TestCase
     /**
      * @return array<string, array{0:string}>
      */
-    public function nonWhitelistedActionProvider(): array
+    public static function nonWhitelistedActionProvider(): array
     {
         return [
             'registration options must stay behind ACL' => ['adminpasskey_register_options'],
@@ -126,7 +129,7 @@ class AllowPasskeyLoginActionsTest extends TestCase
     public function testNonHttpRequestIsNeverOpen(): void
     {
         /** @var RequestInterface&MockObject $request */
-        $request = $this->getMockForAbstractClass(RequestInterface::class);
+        $request = $this->createMock(RequestInterface::class);
 
         $this->assertFalse($this->plugin->isOpenAction($request));
     }

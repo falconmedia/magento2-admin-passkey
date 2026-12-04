@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace FalconMedia\AdminPasskey\Observer;
 
 use FalconMedia\AdminPasskey\Model\Lockout\LockoutManagerInterface;
+use FalconMedia\AdminPasskey\Model\Login\LoginAttemptRecorderInterface;
 use FalconMedia\AdminPasskey\Model\TrustedDevice\TrustedDeviceManagerInterface;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
@@ -33,7 +34,8 @@ class HandleSuccessfulLogin implements ObserverInterface
         private readonly TrustedDeviceManagerInterface $trustedDeviceManager,
         private readonly RemoteAddress $remoteAddress,
         private readonly HttpHeader $httpHeader,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly LoginAttemptRecorderInterface $loginAttemptRecorder
     ) {
     }
 
@@ -58,6 +60,16 @@ class HandleSuccessfulLogin implements ObserverInterface
 
             $this->lockoutManager->registerSuccessfulAttempt($adminUserId, $username, $ip);
             $this->trustedDeviceManager->handleSuccessfulLogin($adminUserId, $ip, $userAgent);
+
+            // Passkey logins are audited by the assertion flow; only password logins are recorded here.
+            $method = $observer->getEvent()->getData(LoginAttemptRecorderInterface::EVENT_METHOD_KEY);
+            if ($method !== LoginAttemptRecorderInterface::METHOD_PASSKEY) {
+                $this->loginAttemptRecorder->recordSuccess(
+                    $adminUserId,
+                    LoginAttemptRecorderInterface::METHOD_PASSWORD,
+                    $ip
+                );
+            }
         } catch (\Throwable $e) {
             $this->logger->error('AdminPasskey successful-login handling failed: ' . $e->getMessage());
         }

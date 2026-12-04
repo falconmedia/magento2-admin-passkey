@@ -10,6 +10,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Config;
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Store\Model\ScopeInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -43,6 +44,7 @@ class ConfigProviderTest extends TestCase
     /**
      * @dataProvider booleanAccessorProvider
      */
+    #[DataProvider('booleanAccessorProvider')]
     public function testBooleanAccessorReadsFlagInDefaultScope(string $method, string $path): void
     {
         $this->scopeConfig->expects($this->once())
@@ -87,6 +89,7 @@ class ConfigProviderTest extends TestCase
     /**
      * @dataProvider integerAccessorProvider
      */
+    #[DataProvider('integerAccessorProvider')]
     public function testIntegerAccessorCastsValue(string $method, string $path): void
     {
         $this->scopeConfig->expects($this->once())
@@ -130,8 +133,13 @@ class ConfigProviderTest extends TestCase
     /**
      * @dataProvider defaultedIntegerAccessorProvider
      */
-    public function testDefaultedIntegerAccessorReadsConfiguredValue(string $method, string $path): void
-    {
+    #[DataProvider('defaultedIntegerAccessorProvider')]
+    public function testDefaultedIntegerAccessorReadsConfiguredValue(
+        string $method,
+        string $path,
+        int $expectedDefault
+    ): void {
+        $this->assertNotSame(12, $expectedDefault, 'The configured value must differ from the default.');
         $this->scopeConfig->expects($this->once())
             ->method('getValue')
             ->with(self::PREFIX . $path, ScopeConfigInterface::SCOPE_TYPE_DEFAULT, null)
@@ -146,6 +154,7 @@ class ConfigProviderTest extends TestCase
     /**
      * @dataProvider defaultedIntegerAccessorProvider
      */
+    #[DataProvider('defaultedIntegerAccessorProvider')]
     public function testDefaultedIntegerAccessorFallsBackWhenUnset(
         string $method,
         string $path,
@@ -183,6 +192,7 @@ class ConfigProviderTest extends TestCase
     /**
      * @dataProvider stringAccessorProvider
      */
+    #[DataProvider('stringAccessorProvider')]
     public function testStringAccessorCastsValue(string $method, string $path): void
     {
         $this->scopeConfig->expects($this->once())

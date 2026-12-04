@@ -9,9 +9,10 @@ namespace FalconMedia\AdminPasskey\Plugin\Security;
 
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
 use Magento\Framework\Stdlib\DateTime\DateTime;
+use Magento\Security\Model\AdminSessionInfo;
 use Magento\Security\Model\AdminSessionsManager;
 use Magento\Security\Model\ConfigInterface as SecurityConfig;
-use Magento\Security\Model\ResourceModel\AdminSessionInfo\CollectionFactory;
+use Magento\Security\Model\ResourceModel\AdminSessionInfo as AdminSessionInfoResource;
 
 /**
  * Keep admin_user_session rows as long as the configured session lifetimes.
@@ -23,13 +24,18 @@ use Magento\Security\Model\ResourceModel\AdminSessionInfo\CollectionFactory;
  * the longest of: one day, Magento's Admin Session Lifetime and (when trusted
  * devices are enabled) the trusted-device session lifetime. With lifetimes of one
  * day or less the native cleanup runs unchanged.
+ *
+ * Only rows of sessions that are still signed in need the longer retention. Rows
+ * of ended sessions (logged out, replaced by another login, terminated) are still
+ * deleted after one day, as in core, so the table does not grow on busy
+ * installations.
  */
 class KeepAdminSessionRows
 {
     public function __construct(
         private readonly ConfigProvider $configProvider,
         private readonly SecurityConfig $securityConfig,
-        private readonly CollectionFactory $collectionFactory,
+        private readonly AdminSessionInfoResource $sessionResource,
         private readonly DateTime $dateTime
     ) {
     }
@@ -54,10 +60,31 @@ class KeepAdminSessionRows
             return $proceed();
         }
 
-        $this->collectionFactory->create()->deleteSessionsOlderThen(
-            $this->dateTime->gmtTimestamp() - $retention
-        );
+        $now = $this->dateTime->gmtTimestamp();
+        $connection = $this->sessionResource->getConnection();
+        $table = $this->sessionResource->getMainTable();
+
+        // Ended sessions: same one-day retention as core.
+        $connection->delete($table, [
+            'updated_at < ?' => $this->formatDate($now - AdminSessionsManager::ADMIN_SESSION_LIFETIME),
+            'status <> ?' => AdminSessionInfo::LOGGED_IN,
+        ]);
+        // Signed-in sessions: kept for the longest configured lifetime.
+        $connection->delete($table, [
+            'updated_at < ?' => $this->formatDate($now - $retention),
+        ]);
 
         return $subject;
+    }
+
+    /**
+     * Format a UTC timestamp like core's deleteSessionsOlderThen().
+     *
+     * @param int $timestamp
+     * @return string
+     */
+    private function formatDate(int $timestamp): string
+    {
+        return $this->dateTime->gmtDate('Y-m-d H:i:s', $timestamp);
     }
 }

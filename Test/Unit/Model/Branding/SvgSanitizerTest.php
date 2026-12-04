@@ -9,6 +9,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Branding;
 
 use FalconMedia\AdminPasskey\Model\Branding\SvgSanitizer;
 use Magento\Framework\Exception\LocalizedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -51,6 +52,7 @@ class SvgSanitizerTest extends TestCase
     /**
      * @dataProvider unsafeSvgProvider
      */
+    #[DataProvider('unsafeSvgProvider')]
     public function testRejectsUnsafeSvg(string $svg): void
     {
         $this->assertFalse($this->sanitizer->isSafe($svg));
@@ -59,6 +61,7 @@ class SvgSanitizerTest extends TestCase
     /**
      * @dataProvider unsafeSvgProvider
      */
+    #[DataProvider('unsafeSvgProvider')]
     public function testAssertSafeThrowsOnUnsafeSvg(string $svg): void
     {
         $this->expectException(LocalizedException::class);

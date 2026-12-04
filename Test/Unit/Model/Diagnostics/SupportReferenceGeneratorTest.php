@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace FalconMedia\AdminPasskey\Test\Unit\Model\Diagnostics;
 
 use FalconMedia\AdminPasskey\Model\Diagnostics\SupportReferenceGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,6 +41,7 @@ class SupportReferenceGeneratorTest extends TestCase
     /**
      * @dataProvider validityProvider
      */
+    #[DataProvider('validityProvider')]
     public function testIsValid(string $reference, bool $expected): void
     {
         $this->assertSame($expected, $this->generator->isValid($reference));

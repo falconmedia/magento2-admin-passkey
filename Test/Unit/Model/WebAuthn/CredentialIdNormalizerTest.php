@@ -10,6 +10,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\WebAuthn;
 use FalconMedia\AdminPasskey\Model\WebAuthn\Base64UrlEncoder;
 use FalconMedia\AdminPasskey\Model\WebAuthn\CredentialIdNormalizer;
 use FalconMedia\AdminPasskey\Model\WebAuthn\Exception\WebAuthnVerificationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,6 +65,7 @@ class CredentialIdNormalizerTest extends TestCase
     /**
      * @dataProvider invalidIds
      */
+    #[DataProvider('invalidIds')]
     public function testInvalidIdIsRejected(string $id): void
     {
         $this->expectException(WebAuthnVerificationException::class);

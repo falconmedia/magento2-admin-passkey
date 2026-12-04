@@ -11,6 +11,7 @@ use FalconMedia\AdminPasskey\Api\CredentialRepositoryInterface;
 use FalconMedia\AdminPasskey\Api\Data\CredentialSearchResultsInterface;
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
 use FalconMedia\AdminPasskey\Model\Onboarding\OnboardingPolicy;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -51,6 +52,7 @@ class OnboardingPolicyTest extends TestCase
     /**
      * @dataProvider exemptActionProvider
      */
+    #[DataProvider('exemptActionProvider')]
     public function testIsExemptAction(string $fullActionName, bool $expected): void
     {
         $this->assertSame($expected, $this->policy->isExemptAction($fullActionName));

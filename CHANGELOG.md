@@ -23,13 +23,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Confirm with passkey instead of "Your Password".** On Admin forms that ask for the current password (My Account, users, roles, integrations, passkey registration) admins with an active passkey click Save and confirm with a user-verified passkey. The server accepts a single-use, 5-minute token bound to the signed-in admin in place of the password; "Use my password instead" restores the required password field.
+- **Confirm with passkey instead of "Your Password".** On Admin forms that ask for the current password (My Account, users, roles, integrations, passkey registration) admins with an active passkey click Save and confirm with a user-verified passkey. The server accepts a single-use, 5-minute token bound to the signed-in admin in place of the password; "Use my password instead" restores the required password field. While waiting for the passkey the field is a hidden input with `autocomplete="off"`, so password managers do not offer to save the token.
 
 - **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `10080` = one week, `0` = off, max. 525600 = one year). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. Trusted devices never skip passkey, password or 2FA.
 
 ### Fixed
 
-- **Admin Session Lifetime above 24 hours now works.** Magento_Security's daily cron deleted `admin_user_session` rows idle for more than one day regardless of the configured Admin Session Lifetime, so idle admins were logged out after 24 hours even with a lifetime of a week or a year. The cleanup now keeps rows for the longest configured lifetime (Magento's Admin Session Lifetime or the trusted-device session lifetime). Lifetimes of one day or less behave exactly as before.
+- **Admin password login no longer fails with a TypeError.** The password fallback plugin also intercepts `Magento\User\Model\User::login`, but only accepted `Auth` as subject.
+- **Passkey registration no longer fails with "Invalid Form Key".** The password step-up dispatches `admin_user_authenticate_after`, which rotates the Admin form key; the options response now returns the new key for the follow-up requests.
+- **Save Role can be confirmed with a passkey.** The button has a generated id, so it is now matched on its `save` class.
+- **Password logins are audited.** The dashboard always showed zero password logins; native password logins are now recorded, passkey logins keep their own audit entry.
+- **Active lockouts count only blocking rows.** Rows that only track failed attempts no longer show up as an active lockout on the dashboard and in the health check.
+- **Admin Session Lifetime above 24 hours now works.** Magento_Security's daily cron deleted `admin_user_session` rows idle for more than one day regardless of the configured Admin Session Lifetime, so idle admins were logged out after 24 hours even with a lifetime of a week or a year. The cleanup now keeps rows of signed-in sessions for the longest configured lifetime (Magento's Admin Session Lifetime or the trusted-device session lifetime); rows of ended sessions are still deleted after one day. Lifetimes of one day or less behave exactly as before.
 
 ### Changed
 
