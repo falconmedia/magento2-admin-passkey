@@ -11,11 +11,19 @@ Write parseable log lines for external Fail2Ban jails to consume.
 | Field | Default | Description |
 |-------|---------|-------------|
 | Enable Fail2Ban Logging | Yes | Write Fail2Ban-compatible log entries on failed logins and lockouts. |
-| Fail2Ban Log Path | `var/log/adminpasskey_fail2ban.log` | Path relative to the Magento root. |
+| Fail2Ban Log Path | `var/log/adminpasskey_fail2ban.log` | Path relative to the Magento root. Must be a `.log` file below `var/log/`; other locations are refused on save. An older stored value outside `var/log/` is reset to the default by `setup:upgrade` and falls back to the default at runtime. |
 
 ## Log format
 
-Each line is structured for easy parsing by Fail2Ban `filter.d` rules — typically including client IP, username (when known), event type, and timestamp.
+One line per event:
+
+```
+2026-12-04 10:00:00 FalconMedia_AdminPasskey event=login_failed ip=203.0.113.7 user="admin" admin_id=- method=password
+```
+
+- `event`: `login_failed`, `lockout` or `brute_force_detected`
+- `ip`: client IP as resolved by Magento (see [Lockout](lockout.md) for reverse proxies)
+- `user`: submitted username. Only letters, digits and `. _ @ + -` are kept; everything else (spaces, `=`, quotes) becomes `_`, so a username can never fake a second `ip=` field.
 
 Example use cases:
 
@@ -29,7 +37,13 @@ Example use cases:
 3. Attach a jail with `logpath` set to `{magento_root}/var/log/adminpasskey_fail2ban.log`.
 4. Reload Fail2Ban: `fail2ban-client reload`.
 
-Exact filter regex depends on the log line format your module version emits — generate a test failure and inspect the log file before finalising the filter.
+Example filter (`/etc/fail2ban/filter.d/magento-adminpasskey.conf`). Anchor on the fixed prefix so only the real `ip=` field is matched:
+
+```ini
+[Definition]
+failregex = ^\S+ \S+ FalconMedia_AdminPasskey event=(?:login_failed|lockout|brute_force_detected) ip=<HOST> 
+ignoreregex =
+```
 
 ## Related topics
 

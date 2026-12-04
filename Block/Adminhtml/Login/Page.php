@@ -96,7 +96,11 @@ class Page extends Template
             return '';
         }
 
-        return $base . '/adminpasskey/' . $subDir . '/' . ltrim($file, '/');
+        $url = $base . '/adminpasskey/' . $subDir . '/' . ltrim($file, '/');
+
+        // The URL is placed inside a CSS url('...') in a style attribute: refuse any
+        // character that could break out of it.
+        return preg_match('/[\s\'"()\\\\<>;]/', $url) === 1 ? '' : $url;
     }
 
     /**

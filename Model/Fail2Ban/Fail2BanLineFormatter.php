@@ -83,8 +83,15 @@ class Fail2BanLineFormatter
             return self::PLACEHOLDER;
         }
 
-        $clean = preg_replace('/[\x00-\x1F\x7F"\\\\]/', '', $value);
+        // The username is attacker-controlled on failed logins. Anything outside a
+        // conservative character set (whitespace, "=", quotes, control chars) becomes
+        // "_" so it can never fake an extra "ip=" field for a fail2ban filter.
+        $clean = preg_replace('/[^\p{L}\p{N}._@+\-]/u', '_', $value);
+        if ($clean === null) {
+            $clean = preg_replace('/[^A-Za-z0-9._@+\-]/', '_', $value);
+        }
+        $clean = $clean === null ? '' : mb_substr($clean, 0, 128);
 
-        return $clean === null || $clean === '' ? self::PLACEHOLDER : $clean;
+        return $clean === '' ? self::PLACEHOLDER : $clean;
     }
 }

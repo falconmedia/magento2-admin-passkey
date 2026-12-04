@@ -44,7 +44,7 @@
                 <field id="two_fa_fallback_enabled" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Magento 2FA for Password Login</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment>Require Magento Two-Factor Authentication after username/password login. Passkey login always replaces 2FA and skips this step.</comment>
+                    <comment>Require Magento Two-Factor Authentication after username/password login. A passkey login replaces 2FA only when the authenticator verified the user (PIN or biometrics).</comment>
                 </field>
             </group>
 
@@ -180,7 +180,7 @@
 
             <group id="trusted_devices" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>Trusted Devices</label>
-                <comment>Remember trusted browsers to reduce repeated verification.</comment>
+                <comment>Remember trusted browsers so admins stay signed in longer on their own devices.</comment>
                 <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Trusted Devices</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
@@ -197,6 +197,14 @@
                     <label>Successful Logins Before Trust</label>
                     <validate>validate-number validate-greater-than-zero</validate>
                     <comment>Number of successful logins from a browser before it is remembered as a trusted device.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="session_lifetime_minutes" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Admin Session Lifetime on Trusted Devices (minutes)</label>
+                    <validate>validate-digits validate-digits-range digits-range-0-525600</validate>
+                    <comment>Idle time before an Admin session ends on a trusted device of that admin. 0 = use Magento's Admin Session Lifetime. Only applies when longer than Magento's setting; maximum 525600 (one year). Your session storage (Redis/files) must keep sessions at least this long.</comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>
@@ -477,7 +485,8 @@
                 </field>
                 <field id="log_path" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Fail2Ban Log Path</label>
-                    <comment>Filesystem path (relative to the Magento root) for Fail2Ban-compatible log lines.</comment>
+                    <comment>Path relative to the Magento root. Must be a .log file below var/log/ (e.g. var/log/adminpasskey_fail2ban.log).</comment>
+                    <backend_model>FalconMedia\AdminPasskey\Model\Config\Backend\Fail2BanLogPath</backend_model>
                     <depends><field id="enabled">1</field></depends>
                 </field>
             </group>

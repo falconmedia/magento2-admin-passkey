@@ -10,6 +10,7 @@ namespace FalconMedia\AdminPasskey\Controller\Adminhtml\Lockout;
 use FalconMedia\AdminPasskey\Model\Lockout\LockoutManagerInterface;
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Redirect;
 use Magento\Framework\Exception\NoSuchEntityException;
 
@@ -20,7 +21,7 @@ use Magento\Framework\Exception\NoSuchEntityException;
  * manager, then redirects back to the grid with a status message. All heavy logic
  * lives in the service, not the controller.
  */
-class Unlock extends Action
+class Unlock extends Action implements HttpPostActionInterface
 {
     /**
      * ACL resource protecting this controller.
@@ -44,6 +45,13 @@ class Unlock extends Action
         /** @var Redirect $resultRedirect */
         $resultRedirect = $this->resultRedirectFactory->create();
         $resultRedirect->setPath('adminpasskey/lockout/index');
+
+        // State-changing action: POST only (HttpPostActionInterface) with a valid form key.
+        if (!$this->_formKeyValidator->validate($this->getRequest())) {
+            $this->messageManager->addErrorMessage((string) __('Invalid form key. Please try again.'));
+
+            return $resultRedirect;
+        }
 
         $entityId = (int) $this->getRequest()->getParam('entity_id');
         if ($entityId <= 0) {

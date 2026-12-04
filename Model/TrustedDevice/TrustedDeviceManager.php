@@ -12,6 +12,7 @@ use FalconMedia\AdminPasskey\Api\Data\TrustedDeviceInterface;
 use FalconMedia\AdminPasskey\Api\Data\TrustedDeviceInterfaceFactory;
 use FalconMedia\AdminPasskey\Api\TrustedDeviceRepositoryInterface;
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
+use Magento\Backend\Model\Session\AdminConfig;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\App\CacheInterface;
 use Magento\Framework\Exception\NoSuchEntityException;
@@ -62,7 +63,8 @@ class TrustedDeviceManager implements TrustedDeviceManagerInterface
         private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
         private readonly Json $json,
         private readonly DateTime $dateTime,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly AdminConfig $adminSessionConfig
     ) {
     }
 
@@ -228,7 +230,8 @@ class TrustedDeviceManager implements TrustedDeviceManagerInterface
         $duration = $lifetimeDays > 0 ? $lifetimeDays * 86400 : 86400;
         $metadata = $this->cookieMetadataFactory->createPublicCookieMetadata()
             ->setDuration($duration)
-            ->setPath('/')
+            // Scope the device token to the Admin path so it is never sent to the storefront.
+            ->setPath($this->resolveCookiePath())
             ->setHttpOnly(true)
             ->setSecure(true)
             ->setSameSite('Lax');
@@ -348,5 +351,21 @@ class TrustedDeviceManager implements TrustedDeviceManagerInterface
     private function now(): string
     {
         return $this->dateTime->gmtDate();
+    }
+
+    /**
+     * Cookie path of the Admin session (the Admin front name), falling back to "/".
+     *
+     * @return string
+     */
+    private function resolveCookiePath(): string
+    {
+        try {
+            $path = (string) $this->adminSessionConfig->getCookiePath();
+        } catch (\Throwable) {
+            $path = '';
+        }
+
+        return $path !== '' ? $path : '/';
     }
 }

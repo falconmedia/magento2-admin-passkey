@@ -33,6 +33,18 @@ class EnforcePasswordFallbackPolicyTest extends TestCase
         $this->plugin(true, false, false)->beforeAuthenticate($this->createMock(User::class), 'admin', 'secret');
     }
 
+    public function testUserLoginRejectedWhenFallbackDisabled(): void
+    {
+        $this->expectException(AuthenticationException::class);
+        $this->plugin(true, false, false)->beforeLogin($this->createMock(User::class), 'admin', 'secret');
+    }
+
+    public function testUserLoginAllowedWhenFallbackEnabled(): void
+    {
+        $this->plugin(true, true, false)->beforeLogin($this->createMock(User::class), 'admin', 'secret');
+        $this->addToAssertionCount(1);
+    }
+
     public function testRecoveryLookupErrorFailsOpen(): void
     {
         $config = $this->createMock(ConfigProvider::class);

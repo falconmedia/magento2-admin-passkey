@@ -71,6 +71,23 @@ class BrandingProviderTest extends TestCase
         $this->assertSame(BrandingProvider::DEFAULT_PRIMARY_COLOR, $this->provider->getPrimaryAccentColor());
     }
 
+    public function testValidHexAccentColorIsReturned(): void
+    {
+        $this->configProvider->method('isBrandingEnabled')->willReturn(true);
+        $this->configProvider->method('getBrandingPrimaryAccentColor')->willReturn('#1A2b3C');
+
+        $this->assertSame('#1A2b3C', $this->provider->getPrimaryAccentColor());
+    }
+
+    public function testCssInjectionInAccentColorFallsBackToDefault(): void
+    {
+        $this->configProvider->method('isBrandingEnabled')->willReturn(true);
+        $this->configProvider->method('getBrandingSecondaryAccentColor')
+            ->willReturn('red;background:url(https://evil.example/x)');
+
+        $this->assertSame(BrandingProvider::DEFAULT_SECONDARY_COLOR, $this->provider->getSecondaryAccentColor());
+    }
+
     public function testScoreLabelsFallBackToDefaultsWhenDisabled(): void
     {
         $this->configProvider->method('isBrandingEnabled')->willReturn(false);

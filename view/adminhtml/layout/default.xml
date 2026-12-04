@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) FalconMedia. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- "Confirm with passkey" for forms that ask for "Your Password". -->
+        <referenceContainer name="before.body.end">
+            <block class="FalconMedia\AdminPasskey\Block\Adminhtml\StepUp\Confirm"
+                   name="adminpasskey.stepup.confirm"
+                   template="FalconMedia_AdminPasskey::stepup/confirm.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

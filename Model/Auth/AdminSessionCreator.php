@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace FalconMedia\AdminPasskey\Model\Auth;
 
+use FalconMedia\AdminPasskey\Model\Login\LoginAttemptRecorderInterface;
 use Magento\Backend\Model\Auth\Session as AdminAuthSession;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
 use Magento\Framework\Event\ManagerInterface as EventManagerInterface;
@@ -88,7 +89,10 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
             $this->tfaSession->grantAccess();
         }
 
-        $this->eventManager->dispatch('backend_auth_user_login_success', ['user' => $user]);
+        $this->eventManager->dispatch('backend_auth_user_login_success', [
+            'user' => $user,
+            LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+        ]);
     }
 
     /**
@@ -112,7 +116,32 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
     private function isSafeAdminUrl(string $url): bool
     {
         $baseUrl = $this->backendUrl->getBaseUrl();
+        if ($baseUrl === '' || preg_match('/[\x00-\x20\x7F\\\\]/', $url) === 1) {
+            return false;
+        }
 
-        return $baseUrl !== '' && str_starts_with($url, $baseUrl);
+        $target = parse_url($url);
+        $base = parse_url($baseUrl);
+        if (!is_array($target) || !is_array($base)
+            || isset($target['user']) || isset($target['pass'])
+            || !isset($target['scheme'], $target['host'], $base['scheme'], $base['host'])
+        ) {
+            return false;
+        }
+
+        // getBaseUrl() is the store link URL without the Admin front name, so the
+        // allowed prefix is "<base path>/<admin front name>/".
+        $frontName = trim((string) $this->backendUrl->getAreaFrontName(), '/');
+        $basePath = rtrim($base['path'] ?? '', '/') . '/' . ($frontName !== '' ? $frontName . '/' : '');
+        $targetPath = $target['path'] ?? '/';
+        if (preg_match('#(^|/)\.{1,2}(/|$)#', $targetPath) === 1) {
+            return false;
+        }
+
+        return strtolower($target['scheme']) === strtolower($base['scheme'])
+            && strtolower($target['host']) === strtolower($base['host'])
+            && ($target['port'] ?? null) === ($base['port'] ?? null)
+            && str_starts_with($targetPath, $basePath)
+            && !str_starts_with($targetPath, '//');
     }
 }

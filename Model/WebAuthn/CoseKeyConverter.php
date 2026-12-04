@@ -42,6 +42,11 @@ class CoseKeyConverter
     private const EC_COORDINATE_LENGTH = 32;
 
     /**
+     * Minimum accepted RSA modulus size in bits.
+     */
+    private const RSA_MIN_MODULUS_BITS = 2048;
+
+    /**
      * COSE algorithm identifiers offered by the registration option builder.
      */
     public const ALG_ES256 = -7;
@@ -174,6 +179,19 @@ class CoseKeyConverter
             throw new WebAuthnVerificationException(__('The passkey public key is malformed.'));
         }
 
+        // Reject weak RSA keys: at least 2048-bit modulus, odd public exponent >= 3.
+        $modulus = ltrim($modulus, "\x00");
+        $exponent = ltrim($exponent, "\x00");
+        if ($modulus === '' || $this->bitLength($modulus) < self::RSA_MIN_MODULUS_BITS) {
+            throw new WebAuthnVerificationException(__('The passkey RSA key is too weak.'));
+        }
+        if ($exponent === '' || strlen($exponent) > 8
+            || (ord($exponent[strlen($exponent) - 1]) & 1) === 0
+            || ($exponent === "\x01")
+        ) {
+            throw new WebAuthnVerificationException(__('The passkey public key is malformed.'));
+        }
+
         $rsaPublicKey = $this->derEncoder->sequence(
             $this->derEncoder->integer($modulus) . $this->derEncoder->integer($exponent)
         );
@@ -211,5 +229,23 @@ class CoseKeyConverter
         }
 
         return is_string($value) ? $value : '';
+    }
+
+    /**
+     * Bit length of a big-endian unsigned integer without leading zero bytes.
+     *
+     * @param string $bytes
+     * @return int
+     */
+    private function bitLength(string $bytes): int
+    {
+        $first = ord($bytes[0]);
+        $bits = 0;
+        while ($first > 0) {
+            $bits++;
+            $first >>= 1;
+        }
+
+        return (strlen($bytes) - 1) * 8 + $bits;
     }
 }

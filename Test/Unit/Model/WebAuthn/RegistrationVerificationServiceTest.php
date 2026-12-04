@@ -20,6 +20,7 @@ use FalconMedia\AdminPasskey\Model\WebAuthn\Base64UrlEncoder;
 use FalconMedia\AdminPasskey\Model\WebAuthn\ChallengeGuard;
 use FalconMedia\AdminPasskey\Model\WebAuthn\ClientDataParser;
 use FalconMedia\AdminPasskey\Model\WebAuthn\CoseKeyConverter;
+use FalconMedia\AdminPasskey\Model\WebAuthn\CredentialIdNormalizer;
 use FalconMedia\AdminPasskey\Model\WebAuthn\Exception\WebAuthnVerificationException;
 use FalconMedia\AdminPasskey\Model\WebAuthn\RegistrationVerificationService;
 use FalconMedia\AdminPasskey\Model\WebAuthn\RelyingPartyProvider;
@@ -97,7 +98,8 @@ class RegistrationVerificationServiceTest extends TestCase
             new Base64UrlEncoder(),
             $this->auditLogger,
             new Json(),
-            $this->createMock(LoggerInterface::class)
+            $this->createMock(LoggerInterface::class),
+            new CredentialIdNormalizer(new Base64UrlEncoder())
         );
     }
 
@@ -225,7 +227,8 @@ class RegistrationVerificationServiceTest extends TestCase
             new Base64UrlEncoder(),
             $this->auditLogger,
             new Json(),
-            $this->createMock(LoggerInterface::class)
+            $this->createMock(LoggerInterface::class),
+            new CredentialIdNormalizer(new Base64UrlEncoder())
         );
     }
 }

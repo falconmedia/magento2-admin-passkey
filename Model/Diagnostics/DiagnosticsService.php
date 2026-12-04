@@ -20,6 +20,7 @@ use FalconMedia\AdminPasskey\Api\DiagnosticsReportRepositoryInterface;
 use FalconMedia\AdminPasskey\Api\LockoutRepositoryInterface;
 use FalconMedia\AdminPasskey\Api\TrustedDeviceRepositoryInterface;
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
+use FalconMedia\AdminPasskey\Model\Fail2Ban\Fail2BanLogger;
 use FalconMedia\AdminPasskey\Model\Health\HealthCheckServiceInterface;
 use FalconMedia\AdminPasskey\Model\Migration\AdminUserProvider;
 use FalconMedia\AdminPasskey\Model\SecurityScore\SecurityScoreServiceInterface;
@@ -468,7 +469,10 @@ class DiagnosticsService implements DiagnosticsServiceInterface
 
         $candidates = self::LOG_FILES;
         $fail2banPath = $this->configProvider->getFail2BanLogPath();
-        if ($fail2banPath !== '' && str_starts_with($fail2banPath, 'var/')) {
+        $fail2banPath = ltrim(trim($fail2banPath), '/');
+        if (!str_contains($fail2banPath, '..')
+            && preg_match(Fail2BanLogger::ALLOWED_PATH_PATTERN, $fail2banPath) === 1
+        ) {
             $candidates[] = substr($fail2banPath, 4);
         }
 

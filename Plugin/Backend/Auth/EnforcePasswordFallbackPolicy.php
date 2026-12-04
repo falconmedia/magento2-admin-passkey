@@ -41,14 +41,16 @@ class EnforcePasswordFallbackPolicy
     /**
      * Reject native password login when the password fallback is disabled.
      *
-     * @param Auth $subject
+     * The plugin is also declared on {@see User}, which has its own login() method.
+     *
+     * @param Auth|User $subject
      * @param string $username
      * @param string $password
      * @return void
      * @throws AuthenticationException
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
-    public function beforeLogin(Auth $subject, $username, $password): void
+    public function beforeLogin(Auth|User $subject, $username, $password): void
     {
         $this->assertPasswordLoginAllowed();
     }

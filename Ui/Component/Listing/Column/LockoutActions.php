@@ -64,6 +64,8 @@ class LockoutActions extends Column
                     ['entity_id' => $entityId]
                 ),
                 'label' => (string) __('Unlock'),
+                // Submitted as POST with the form key by the grid actions column.
+                'post' => true,
                 'confirm' => [
                     'title' => (string) __('Release lockout'),
                     'message' => (string) __('Release this lockout so the account can log in again?'),
