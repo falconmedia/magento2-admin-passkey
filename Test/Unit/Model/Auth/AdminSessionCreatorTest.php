@@ -87,6 +87,8 @@ class AdminSessionCreatorTest extends TestCase
             'outside admin path' => ['https://shop.example/customer/account/', false],
             'backslash' => ['https://shop.example/admin/\\evil.example', false],
             'dot segments' => ['https://shop.example/admin/../customer/', false],
+            'encoded dot segments' => ['https://shop.example/admin/%2e%2e/customer/', false],
+            'mixed encoded dot segments' => ['https://shop.example/admin/%2E./customer/', false],
             'admin prefix lookalike' => ['https://shop.example/adminx/', false],
             'newline' => ["https://shop.example/admin/\nfoo", false],
             'relative' => ['/admin/', false],

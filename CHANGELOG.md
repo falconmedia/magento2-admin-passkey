@@ -15,7 +15,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Authenticator data with the backup-state flag set but backup-eligible cleared is rejected.
 - RS256 keys need a modulus of at least 2048 bits and a valid odd public exponent. (L4)
 - Only known authenticator transports are stored. (input validation)
-- Post-login redirect is validated on parsed scheme, host, port and Admin path instead of a string prefix. (L5)
+- Post-login redirect is validated on parsed scheme, host, port and Admin path instead of a string prefix, and dot segments are refused also when percent-encoded. (L5)
+- A passkey confirmation token re-reads the admin's lock and active state from the database before it is accepted, like the native password check.
 - Lockout **Unlock** and trusted device **Revoke** are POST-only with form key validation. (L1)
 - The trusted-device cookie is scoped to the Admin cookie path instead of `/`, and trusted devices now have a defined effect (longer Admin session, see Added). (L3)
 - Branding accent colours must be hex colours, and stage image URLs with CSS-breaking characters are dropped. (L7)
@@ -40,7 +41,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking (Fail2Ban log path):** only a `.log` file below `var/log/` is accepted. No manual action is needed: `bin/magento setup:upgrade` runs the data patch `ResetUnsafeFail2BanLogPath`, which resets any other stored value to `var/log/adminpasskey_fail2ban.log`, and at runtime a disallowed value also falls back to that default (with a warning in `system.log`). If a fail2ban jail read the old location, point its `logpath` to the new file.
 - Existing trusted-device cookies with path `/` remain until they expire; new ones use the Admin path.
 - **Behaviour change:** *Enable Trusted Devices* is now **off by default**. Installations that never saved this setting stop recognising new trusted devices after upgrading; set it to Yes to keep using them. Existing trusted-device records stay and can be revoked in the grid.
-- When Trusted Devices is enabled, an idle Admin session on a trusted device lasts up to one week by default instead of Magento's Admin Session Lifetime. Set *Admin Session Lifetime on Trusted Devices* to `0` to keep the old behaviour. Make sure your session storage (Redis `max_lifetime`, PHP `session.gc_maxlifetime`) keeps sessions that long, otherwise they still end earlier.
+- When Trusted Devices is enabled, an idle Admin session on a trusted device lasts up to one week by default instead of Magento's Admin Session Lifetime. Set *Admin Session Lifetime on Trusted Devices* to `0` to keep the old behaviour. Installations that had already saved *Enable Trusted Devices = Yes* keep their current session behaviour: the data patch `KeepSessionLifetimeForEnabledTrustedDevices` stores `0` for them, so a longer session is always an explicit choice. A value set in `app/etc/env.php` or `config.php` is not changed by the patch. Make sure your session storage (Redis `max_lifetime`, PHP `session.gc_maxlifetime`) keeps sessions that long, otherwise they still end earlier.
 
 ## [1.1.0] - 2026-11-02
 

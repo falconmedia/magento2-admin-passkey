@@ -130,7 +130,10 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
         $frontName = trim((string) $this->backendUrl->getAreaFrontName(), '/');
         $basePath = rtrim($base['path'] ?? '', '/') . '/' . ($frontName !== '' ? $frontName . '/' : '');
         $targetPath = $target['path'] ?? '/';
-        if (preg_match('#(^|/)\.{1,2}(/|$)#', $targetPath) === 1) {
+        // Browsers treat %2e as "." in paths, so check the decoded path for dot segments too.
+        if (preg_match('#(^|/)\.{1,2}(/|$)#', $targetPath) === 1
+            || preg_match('#(^|/)\.{1,2}(/|$)#', rawurldecode($targetPath)) === 1
+        ) {
             return false;
         }
 
