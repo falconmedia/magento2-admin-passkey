@@ -102,6 +102,8 @@ define(['jquery'], function ($) {
 
             $field.data('apkMode', 'password');
             $field.val('');
+            // Back to a normal password input (see usePasskey()).
+            $field.attr('type', 'password').removeAttr('autocomplete');
             $field.addClass('required-entry validate-current-password').attr('required', 'required');
             $row.show();
             $row.siblings('.apk-stepup-note').remove();
@@ -118,6 +120,9 @@ define(['jquery'], function ($) {
 
             $field.data('apkMode', 'passkey');
             $field.removeClass('required-entry validate-current-password').removeAttr('required');
+            // The field will carry a one-time token, not a password: a hidden input with
+            // autocomplete off keeps password managers from offering to save or fill it.
+            $field.attr({type: 'hidden', autocomplete: 'off'});
             $row.hide();
             $note.find('.admin__field-control')
                 .append($('<span></span>').text(config.labels.hint + ' '))
