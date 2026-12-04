@@ -33,7 +33,7 @@ Admins can review which browsers have been trusted and revoke trust when a devic
 - Applies only when the request carries the device cookie of an **active, unexpired** trusted device that belongs to the **signed-in** admin. Any other case uses Magento's lifetime.
 - Revoking a device takes effect on the next request: an idle session older than Magento's lifetime then ends.
 - Magento_Security's idle check (`admin_user_session`) and the Admin session cookie both use the longer lifetime. Cron and CLI keep Magento's lifetime.
-- Magento_Security's daily cron normally deletes `admin_user_session` rows not updated for one day. When the trusted-device lifetime is longer, the module keeps those rows for that lifetime instead.
+- Magento_Security's daily cron normally deletes `admin_user_session` rows not updated for one day. The module keeps those rows for the longest configured lifetime (this setting or Magento's own Admin Session Lifetime), so a lifetime above 24 hours really works.
 - Make sure your session storage keeps sessions at least this long (Redis `max_lifetime` / PHP `session.gc_maxlifetime`), otherwise the session can still disappear earlier.
 - The device cookie (`fm_adminpasskey_td`) is HttpOnly, Secure, SameSite=Lax and limited to the Admin path. Only its hash is stored.
 

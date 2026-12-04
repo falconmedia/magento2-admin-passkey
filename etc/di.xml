@@ -255,9 +255,9 @@
             </argument>
         </arguments>
     </type>
-    <!-- Trusted devices: keep admin_user_session rows as long as the trusted-device session lifetime (cron). -->
+    <!-- Keep admin_user_session rows as long as the Admin / trusted-device session lifetime (cron). -->
     <type name="Magento\Security\Model\AdminSessionsManager">
-        <plugin name="falconmedia_adminpasskey_keep_trusted_device_session_rows"
-                type="FalconMedia\AdminPasskey\Plugin\Security\KeepTrustedDeviceSessionRows"/>
+        <plugin name="falconmedia_adminpasskey_keep_admin_session_rows"
+                type="FalconMedia\AdminPasskey\Plugin\Security\KeepAdminSessionRows"/>
     </type>
 </config>

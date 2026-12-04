@@ -22,7 +22,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `0` = off, max. 525600 = one year, set by the admin). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. The Magento_Security cleanup cron keeps `admin_user_session` rows for that lifetime when it exceeds one day. Trusted devices never skip passkey, password or 2FA.
+- **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `0` = off, max. 525600 = one year, set by the admin). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. Trusted devices never skip passkey, password or 2FA.
+
+### Fixed
+
+- **Admin Session Lifetime above 24 hours now works.** Magento_Security's daily cron deleted `admin_user_session` rows idle for more than one day regardless of the configured Admin Session Lifetime, so idle admins were logged out after 24 hours even with a lifetime of a week or a year. The cleanup now keeps rows for the longest configured lifetime (Magento's Admin Session Lifetime or the trusted-device session lifetime). Lifetimes of one day or less behave exactly as before.
 
 ### Changed
 
