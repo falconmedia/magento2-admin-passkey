@@ -203,8 +203,8 @@
                 </field>
                 <field id="session_lifetime_minutes" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Admin Session Lifetime on Trusted Devices (minutes)</label>
-                    <validate>validate-digits validate-digits-range digits-range-0-1440</validate>
-                    <comment>Idle time before an Admin session ends on a trusted device of that admin. 0 = use Magento's Admin Session Lifetime. Only applies when longer than Magento's setting; maximum 1440 (24 hours). Your session storage (Redis/files) must keep sessions at least this long.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-525600</validate>
+                    <comment>Idle time before an Admin session ends on a trusted device of that admin. 0 = use Magento's Admin Session Lifetime. Only applies when longer than Magento's setting; maximum 525600 (one year). Your session storage (Redis/files) must keep sessions at least this long.</comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>

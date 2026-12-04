@@ -68,10 +68,10 @@ class ConfigProvider
     private const PATH_TRUSTED_SESSION_LIFETIME = self::XML_PATH_PREFIX . 'trusted_devices/session_lifetime_minutes';
 
     /**
-     * Upper bound for the trusted-device Admin session lifetime (24 hours). Magento_Security
-     * deletes admin_user_session rows older than one day, so a longer idle time cannot work.
+     * Upper bound for the trusted-device Admin session lifetime: one year, the same
+     * limit Magento uses for its own Admin Session Lifetime.
      */
-    public const TRUSTED_SESSION_LIFETIME_MAX_MINUTES = 1440;
+    public const TRUSTED_SESSION_LIFETIME_MAX_MINUTES = 525600;
 
     // Lockout.
     private const PATH_LOCKOUT_ENABLED = self::XML_PATH_PREFIX . 'lockout/enabled';

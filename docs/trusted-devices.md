@@ -13,7 +13,7 @@ Remember trusted browsers so admins stay signed in longer on their own devices.
 | Enable Trusted Devices | Yes | Master switch for browser trust tracking. |
 | Trusted Device Lifetime (days) | 30 | How long a trusted device remains valid before re-verification is required. |
 | Successful Logins Before Trust | 3 | Number of successful logins from a browser before it is remembered as trusted. |
-| Admin Session Lifetime on Trusted Devices (minutes) | 0 | Idle time before the Admin session ends on a trusted device. `0` = Magento's own **Admin Session Lifetime**. Only used when longer than Magento's setting. Maximum 1440 (24 hours). |
+| Admin Session Lifetime on Trusted Devices (minutes) | 0 | Idle time before the Admin session ends on a trusted device. `0` = Magento's own **Admin Session Lifetime**. Only used when longer than Magento's setting. Maximum 525600 (one year), the same limit as Magento's own setting. The admin decides. |
 
 ## Admin UI
 
@@ -33,7 +33,7 @@ Admins can review which browsers have been trusted and revoke trust when a devic
 - Applies only when the request carries the device cookie of an **active, unexpired** trusted device that belongs to the **signed-in** admin. Any other case uses Magento's lifetime.
 - Revoking a device takes effect on the next request: an idle session older than Magento's lifetime then ends.
 - Magento_Security's idle check (`admin_user_session`) and the Admin session cookie both use the longer lifetime. Cron and CLI keep Magento's lifetime.
-- The 24-hour maximum exists because Magento_Security deletes `admin_user_session` rows older than one day.
+- Magento_Security's daily cron normally deletes `admin_user_session` rows not updated for one day. When the trusted-device lifetime is longer, the module keeps those rows for that lifetime instead.
 - Make sure your session storage keeps sessions at least this long (Redis `max_lifetime` / PHP `session.gc_maxlifetime`), otherwise the session can still disappear earlier.
 - The device cookie (`fm_adminpasskey_td`) is HttpOnly, Secure, SameSite=Lax and limited to the Admin path. Only its hash is stored.
 
