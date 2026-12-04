@@ -36,7 +36,7 @@
                 <recommend_second_passkey>1</recommend_second_passkey>
             </onboarding>
             <trusted_devices>
-                <enabled>1</enabled>
+                <enabled>0</enabled>
                 <lifetime_days>30</lifetime_days>
                 <successful_logins_before_trust>3</successful_logins_before_trust>
                 <session_lifetime_minutes>10080</session_lifetime_minutes>

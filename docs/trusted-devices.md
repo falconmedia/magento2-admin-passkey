@@ -10,7 +10,7 @@ Remember trusted browsers so admins stay signed in longer on their own devices.
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| Enable Trusted Devices | Yes | Master switch for browser trust tracking. |
+| Enable Trusted Devices | No | Master switch for browser trust tracking. Off by default; set to Yes to use trusted devices and the longer Admin session. |
 | Trusted Device Lifetime (days) | 30 | How long a trusted device remains valid before re-verification is required. |
 | Successful Logins Before Trust | 3 | Number of successful logins from a browser before it is remembered as trusted. |
 | Admin Session Lifetime on Trusted Devices (minutes) | 10080 (1 week) | Idle time before the Admin session ends on a trusted device. `0` = Magento's own **Admin Session Lifetime**. Only used when longer than Magento's setting. Maximum 525600 (one year), the same limit as Magento's own setting. The admin decides. |
