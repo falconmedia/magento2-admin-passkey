@@ -10,6 +10,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Auth;
 use FalconMedia\AdminPasskey\Model\Auth\AdminSessionCreator;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginGuard;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginRecorder;
+use FalconMedia\AdminPasskey\Model\Login\LoginAttemptRecorderInterface;
 use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
 use Magento\Framework\Event\ManagerInterface as EventManagerInterface;
@@ -132,7 +133,10 @@ class AdminSessionCreatorTest extends TestCase
         $this->tfaSession->expects($this->once())->method('grantAccess');
 
         $this->eventManager->expects($this->once())->method('dispatch')
-            ->with('backend_auth_user_login_success', ['user' => $user]);
+            ->with('backend_auth_user_login_success', [
+                'user' => $user,
+                LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+            ]);
 
         $this->adminSessionCreator->login(42, true);
     }
@@ -144,7 +148,10 @@ class AdminSessionCreatorTest extends TestCase
         $this->authSession->expects($this->once())->method('processLogin');
         $this->tfaSession->expects($this->never())->method('grantAccess');
         $this->eventManager->expects($this->once())->method('dispatch')
-            ->with('backend_auth_user_login_success', ['user' => $user]);
+            ->with('backend_auth_user_login_success', [
+                'user' => $user,
+                LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+            ]);
 
         $this->adminSessionCreator->login(42, false);
     }
@@ -217,7 +224,10 @@ class AdminSessionCreatorTest extends TestCase
         $this->tfaSession->expects($this->never())->method('grantAccess');
 
         $this->eventManager->expects($this->once())->method('dispatch')
-            ->with('backend_auth_user_login_success', ['user' => $user]);
+            ->with('backend_auth_user_login_success', [
+                'user' => $user,
+                LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+            ]);
 
         $this->adminSessionCreator->login(7, true);
     }

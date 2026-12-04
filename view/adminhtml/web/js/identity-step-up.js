@@ -208,7 +208,8 @@ define(['jquery'], function ($) {
                 return $('body').is('.adminhtml-user-edit') ? trigger : null;
             }
 
-            return /^(save|activate)/.test(trigger.id || '') ? trigger : null;
+            // "Save Role" gets a random id, so it is matched on its save class.
+            return /^(save|activate)/.test(trigger.id || '') || $(trigger).hasClass('save') ? trigger : null;
         }
 
         // Capture phase: runs before Magento's own save handlers on the button.

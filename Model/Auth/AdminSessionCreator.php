@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace FalconMedia\AdminPasskey\Model\Auth;
 
+use FalconMedia\AdminPasskey\Model\Login\LoginAttemptRecorderInterface;
 use Magento\Backend\Model\Auth\Session as AdminAuthSession;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
 use Magento\Framework\Event\ManagerInterface as EventManagerInterface;
@@ -88,7 +89,10 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
             $this->tfaSession->grantAccess();
         }
 
-        $this->eventManager->dispatch('backend_auth_user_login_success', ['user' => $user]);
+        $this->eventManager->dispatch('backend_auth_user_login_success', [
+            'user' => $user,
+            LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+        ]);
     }
 
     /**
