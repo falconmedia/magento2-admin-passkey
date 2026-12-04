@@ -39,7 +39,7 @@
                 <enabled>1</enabled>
                 <lifetime_days>30</lifetime_days>
                 <successful_logins_before_trust>3</successful_logins_before_trust>
-                <session_lifetime_minutes>0</session_lifetime_minutes>
+                <session_lifetime_minutes>10080</session_lifetime_minutes>
             </trusted_devices>
             <lockout>
                 <enabled>1</enabled>

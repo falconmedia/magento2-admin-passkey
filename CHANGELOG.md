@@ -22,7 +22,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `0` = off, max. 525600 = one year, set by the admin). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. Trusted devices never skip passkey, password or 2FA.
+- **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `10080` = one week, `0` = off, max. 525600 = one year). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. Trusted devices never skip passkey, password or 2FA.
 
 ### Fixed
 
@@ -37,6 +37,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Breaking (Fail2Ban log path):** only a `.log` file below `var/log/` is accepted. No manual action is needed: `bin/magento setup:upgrade` runs the data patch `ResetUnsafeFail2BanLogPath`, which resets any other stored value to `var/log/adminpasskey_fail2ban.log`, and at runtime a disallowed value also falls back to that default (with a warning in `system.log`). If a fail2ban jail read the old location, point its `logpath` to the new file.
 - Existing trusted-device cookies with path `/` remain until they expire; new ones use the Admin path.
+- **Behaviour change:** on a trusted device (Trusted Devices enabled, which is the default) an idle Admin session now lasts up to one week instead of Magento's Admin Session Lifetime. Set *Admin Session Lifetime on Trusted Devices* to `0` to keep the old behaviour. Make sure your session storage (Redis `max_lifetime`, PHP `session.gc_maxlifetime`) keeps sessions that long, otherwise they still end earlier.
 
 ## [1.1.0] - 2026-11-02
 
