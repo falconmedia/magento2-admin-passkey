@@ -140,4 +140,20 @@ class HealthCheckEvaluatorTest extends TestCase
             $this->evaluator->evaluateRecoveryState(false)->getStatus()
         );
     }
+
+    public function testApiIntegrations(): void
+    {
+        $this->assertSame(
+            HealthCheckResult::STATUS_ERROR,
+            $this->evaluator->evaluateApiIntegrations(true, false)->getStatus()
+        );
+        $this->assertSame(
+            HealthCheckResult::STATUS_OK,
+            $this->evaluator->evaluateApiIntegrations(true, true)->getStatus()
+        );
+        $this->assertSame(
+            HealthCheckResult::STATUS_OK,
+            $this->evaluator->evaluateApiIntegrations(false, false)->getStatus()
+        );
+    }
 }

@@ -543,3 +543,7 @@
 "Your passkey could not be confirmed. Please try again or use your password.","Je passkey kon niet worden bevestigd. Probeer het opnieuw of gebruik je wachtwoord."
 "You have no active passkey.","Je hebt geen actieve passkey."
 "Passkey Confirmation","Passkey-bevestiging"
+"Password fallback cannot be disabled while SendCloud is installed: SendCloud signs in with an Admin username and password.","Wachtwoord-fallback kan niet worden uitgeschakeld zolang SendCloud is geïnstalleerd: SendCloud logt in met een Admin-gebruikersnaam en -wachtwoord."
+"API Integrations","API-koppelingen"
+"SendCloud is installed but password fallback is disabled, so SendCloud cannot sign in. Enable password fallback.","SendCloud is geïnstalleerd maar wachtwoord-fallback staat uit, dus SendCloud kan niet inloggen. Schakel wachtwoord-fallback in."
+"Installed API integrations can sign in.","Geïnstalleerde API-koppelingen kunnen inloggen."

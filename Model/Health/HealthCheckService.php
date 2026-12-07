@@ -9,6 +9,7 @@ namespace FalconMedia\AdminPasskey\Model\Health;
 
 use FalconMedia\AdminPasskey\Api\Data\LockoutInterface;
 use FalconMedia\AdminPasskey\Api\LockoutRepositoryInterface;
+use FalconMedia\AdminPasskey\Model\Config\Backend\PasswordFallback;
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
 use FalconMedia\AdminPasskey\Model\Recovery\RecoveryModeServiceInterface;
 use FalconMedia\AdminPasskey\Model\WebAuthn\RelyingPartyProvider;
@@ -16,6 +17,7 @@ use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ProductMetadataInterface;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\Stdlib\DateTime\DateTime;
 
 /**
@@ -60,7 +62,8 @@ class HealthCheckService implements HealthCheckServiceInterface
         private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
         private readonly ResourceConnection $resourceConnection,
         private readonly ScopeConfigInterface $scopeConfig,
-        private readonly DateTime $dateTime
+        private readonly DateTime $dateTime,
+        private readonly ModuleManager $moduleManager
     ) {
     }
 
@@ -94,6 +97,10 @@ class HealthCheckService implements HealthCheckServiceInterface
             $this->evaluator->evaluateRecoveryState($this->isRecoveryActive()),
             $this->evaluator->evaluateLockoutHealth($this->countActiveLockouts(), self::LOCKOUT_WARN_THRESHOLD),
             $this->evaluator->evaluateConfigSanity($this->resolveWeightSum()),
+            $this->evaluator->evaluateApiIntegrations(
+                $this->moduleManager->isEnabled(PasswordFallback::SENDCLOUD_MODULE),
+                $this->configProvider->isPasswordFallbackEnabled()
+            ),
         ];
 
         return new HealthReport($results);

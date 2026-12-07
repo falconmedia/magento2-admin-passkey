@@ -530,3 +530,7 @@
 "Passkeys are disabled.","Les clés d'accès sont désactivées."
 "New passkey registered on your Admin account","Nouvelle clé d'accès enregistrée sur votre compte Admin"
 "Password login is disabled. Please sign in with your passkey.","La connexion par mot de passe est désactivée. Veuillez vous connecter avec votre clé d'accès."
+"Password fallback cannot be disabled while SendCloud is installed: SendCloud signs in with an Admin username and password.","Le mot de passe de secours ne peut pas être désactivé tant que SendCloud est installé : SendCloud se connecte avec un nom d'utilisateur et un mot de passe Admin."
+"API Integrations","Intégrations API"
+"SendCloud is installed but password fallback is disabled, so SendCloud cannot sign in. Enable password fallback.","SendCloud est installé mais le mot de passe de secours est désactivé, SendCloud ne peut donc pas se connecter. Activez le mot de passe de secours."
+"Installed API integrations can sign in.","Les intégrations API installées peuvent se connecter."

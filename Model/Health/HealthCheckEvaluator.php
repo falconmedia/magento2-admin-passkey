@@ -28,6 +28,7 @@ class HealthCheckEvaluator
     public const CHECK_RECOVERY = 'recovery_state';
     public const CHECK_LOCKOUT = 'lockout_health';
     public const CHECK_CONFIG_SANITY = 'config_sanity';
+    public const CHECK_API_INTEGRATIONS = 'api_integrations';
 
     /**
      * Evaluate the running PHP version against the minimum supported version.
@@ -386,6 +387,33 @@ class HealthCheckEvaluator
             $label,
             HealthCheckResult::STATUS_OK,
             (string) __('Configuration values are within expected ranges.')
+        );
+    }
+
+    /**
+     * Evaluate whether installed API integrations can still obtain Admin tokens.
+     *
+     * @param bool $sendcloudEnabled
+     * @param bool $passwordFallbackEnabled
+     * @return HealthCheckResult
+     */
+    public function evaluateApiIntegrations(bool $sendcloudEnabled, bool $passwordFallbackEnabled): HealthCheckResult
+    {
+        $label = (string) __('API Integrations');
+        if ($sendcloudEnabled && !$passwordFallbackEnabled) {
+            return new HealthCheckResult(
+                self::CHECK_API_INTEGRATIONS,
+                $label,
+                HealthCheckResult::STATUS_ERROR,
+                (string) __('SendCloud is installed but password fallback is disabled, so SendCloud cannot sign in. Enable password fallback.')
+            );
+        }
+
+        return new HealthCheckResult(
+            self::CHECK_API_INTEGRATIONS,
+            $label,
+            HealthCheckResult::STATUS_OK,
+            (string) __('Installed API integrations can sign in.')
         );
     }
 }

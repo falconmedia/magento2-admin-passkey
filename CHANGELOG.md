@@ -28,7 +28,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- **Admin password login no longer fails with a TypeError.** The password fallback plugin also intercepts `Magento\User\Model\User::login`, but only accepted `Auth` as subject.
 - **Passkey registration no longer fails with "Invalid Form Key".** The password step-up dispatches `admin_user_authenticate_after`, which rotates the Admin form key; the options response now returns the new key for the follow-up requests.
 - **Save Role can be confirmed with a passkey.** The button has a generated id, so it is now matched on its `save` class.
 - **Password logins are audited.** The dashboard always showed zero password logins; native password logins are now recorded, passkey logins keep their own audit entry.
@@ -46,6 +45,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Existing trusted-device cookies with path `/` remain until they expire; new ones use the Admin path.
 - **Behaviour change:** *Enable Trusted Devices* is now **off by default**. Installations that never saved this setting stop recognising new trusted devices after upgrading; set it to Yes to keep using them. Existing trusted-device records stay and can be revoked in the grid.
 - When Trusted Devices is enabled, an idle Admin session on a trusted device lasts up to one week by default instead of Magento's Admin Session Lifetime. Set *Admin Session Lifetime on Trusted Devices* to `0` to keep the old behaviour. Make sure your session storage (Redis `max_lifetime`, PHP `session.gc_maxlifetime`) keeps sessions that long, otherwise they still end earlier.
+
+## [1.1.2] - 2026-12-07
+
+### Added
+
+- **SendCloud guard on password fallback.** SendCloud obtains its Admin token with a username and password, which "Enable Password Fallback: No" rejects. While `SendCloud_SendCloud` is enabled, saving the fallback as "No" is refused with a clear message, and a new *API Integrations* health check reports an error if the fallback is disabled anyway (for example via `config:set --lock-env`).
+
+## [1.1.1] - 2026-12-07
+
+### Fixed
+
+- Admin password login no longer fails with a TypeError. The password fallback plugin is declared on both `Magento\Backend\Model\Auth` and `Magento\User\Model\User`, and `beforeLogin()` now accepts both subjects.
 
 ## [1.1.0] - 2026-11-02
 
@@ -114,7 +125,9 @@ Initial release — enterprise Magento 2 Admin security suite:
 - CLI commands (`adminpasskey:*`)
 - Admin reports and system menu pages
 
-[Unreleased]: https://github.com/falconmedia/magento2-admin-passkey/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/falconmedia/magento2-admin-passkey/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.2
+[1.1.1]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.1
 [1.1.0]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.0
 [1.0.1]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.0.1
 [1.0.0]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.0.0

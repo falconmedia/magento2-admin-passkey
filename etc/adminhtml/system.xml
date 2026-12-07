@@ -39,6 +39,7 @@
                 <field id="password_fallback_enabled" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Password Fallback</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>FalconMedia\AdminPasskey\Model\Config\Backend\PasswordFallback</backend_model>
                     <comment>Allow username and password login as a fallback. Disabling this can lock admins out; keep a recovery path.</comment>
                 </field>
                 <field id="two_fa_fallback_enabled" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">

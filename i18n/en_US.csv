@@ -579,3 +579,7 @@
 "The passkey RSA key is too weak.","The passkey RSA key is too weak."
 "The Fail2Ban log path must be a .log file below var/log/, for example var/log/adminpasskey_fail2ban.log.","The Fail2Ban log path must be a .log file below var/log/, for example var/log/adminpasskey_fail2ban.log."
 "Path relative to the Magento root. Must be a .log file below var/log/ (e.g. var/log/adminpasskey_fail2ban.log).","Path relative to the Magento root. Must be a .log file below var/log/ (e.g. var/log/adminpasskey_fail2ban.log)."
+"Password fallback cannot be disabled while SendCloud is installed: SendCloud signs in with an Admin username and password.","Password fallback cannot be disabled while SendCloud is installed: SendCloud signs in with an Admin username and password."
+"API Integrations","API Integrations"
+"SendCloud is installed but password fallback is disabled, so SendCloud cannot sign in. Enable password fallback.","SendCloud is installed but password fallback is disabled, so SendCloud cannot sign in. Enable password fallback."
+"Installed API integrations can sign in.","Installed API integrations can sign in."
