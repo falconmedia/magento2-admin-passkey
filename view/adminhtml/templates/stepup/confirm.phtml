@@ -1,0 +1,14 @@
+<?php
+/**
+ * Copyright (c) FalconMedia. All rights reserved.
+ * See LICENSE for license details.
+ *
+ * @var \FalconMedia\AdminPasskey\Block\Adminhtml\StepUp\Confirm $block
+ */
+if (!$block->isAvailable()) {
+    return;
+}
+?>
+<script type="text/x-magento-init">
+    {"*": {"FalconMedia_AdminPasskey/js/identity-step-up": <?= /* @noEscape */ $block->getComponentConfigJson() ?>}}
+</script>

@@ -6,6 +6,47 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- **Fail2Ban log path restricted to `var/log/*.log`.** Before, the path could point anywhere below the Magento root (for example `pub/x.php`) while the submitted username was written almost verbatim, so an admin with only configuration rights could plant PHP code via a failed login. The path is now validated on save and at write time, and the username in the log line is reduced to a safe character set so it can no longer inject an extra `ip=` field for fail2ban.
+- WebAuthn ceremonies with `crossOrigin: true` or a `topOrigin` are rejected.
+- Credential ids are canonicalised (unpadded base64url) and limited to 384 bytes on registration and login, so equivalent encodings cannot bypass the unique constraint or overflow the column.
+- Registration challenges must be bound to the registering admin; an unbound challenge is refused.
+- Authenticator data with the backup-state flag set but backup-eligible cleared is rejected.
+- RS256 keys need a modulus of at least 2048 bits and a valid odd public exponent. (L4)
+- Only known authenticator transports are stored. (input validation)
+- Post-login redirect is validated on parsed scheme, host, port and Admin path instead of a string prefix, and dot segments are refused also when percent-encoded. (L5)
+- A passkey confirmation token re-reads the admin's lock and active state from the database before it is accepted, like the native password check.
+- Lockout **Unlock** and trusted device **Revoke** are POST-only with form key validation. (L1)
+- The trusted-device cookie is scoped to the Admin cookie path instead of `/`, and trusted devices now have a defined effect (longer Admin session, see Added). (L3)
+- Branding accent colours must be hex colours, and stage image URLs with CSS-breaking characters are dropped. (L7)
+
+### Added
+
+- **Confirm with passkey instead of "Your Password".** On Admin forms that ask for the current password (My Account, users, roles, integrations, passkey registration) admins with an active passkey click Save and confirm with a user-verified passkey. The server accepts a single-use, 5-minute token bound to the signed-in admin in place of the password; "Use my password instead" restores the required password field. While waiting for the passkey the field is a hidden input with `autocomplete="off"`, so password managers do not offer to save the token.
+
+- **Longer Admin session on trusted devices.** New setting *Admin Session Lifetime on Trusted Devices (minutes)* (default `10080` = one week, `0` = off, max. 525600 = one year). On an active trusted device of the signed-in admin, Magento_Security's idle check and the Admin session cookie use this longer lifetime. Trusted devices never skip passkey, password or 2FA.
+
+### Fixed
+
+- **Passkey registration no longer fails with "Invalid Form Key".** The password step-up dispatches `admin_user_authenticate_after`, which rotates the Admin form key; the options response now returns the new key for the follow-up requests.
+- **Save Role can be confirmed with a passkey.** The button has a generated id, so it is now matched on its `save` class.
+- **Password logins are audited.** The dashboard always showed zero password logins; native password logins are now recorded, passkey logins keep their own audit entry.
+- **Active lockouts count only blocking rows.** Rows that only track failed attempts no longer show up as an active lockout on the dashboard and in the health check.
+- **Admin Session Lifetime above 24 hours now works.** Magento_Security's daily cron deleted `admin_user_session` rows idle for more than one day regardless of the configured Admin Session Lifetime, so idle admins were logged out after 24 hours even with a lifetime of a week or a year. The cleanup now keeps rows of signed-in sessions for the longest configured lifetime (Magento's Admin Session Lifetime or the trusted-device session lifetime); rows of ended sessions are still deleted after one day. Lifetimes of one day or less behave exactly as before.
+
+### Changed
+
+- `.phpunit.result.cache` is no longer tracked.
+- Docs: reverse proxy / CDN configuration for client IP detection (L2) and an anchored fail2ban filter example.
+
+### Upgrade notes
+
+- **Breaking (Fail2Ban log path):** only a `.log` file below `var/log/` is accepted. No manual action is needed: `bin/magento setup:upgrade` runs the data patch `ResetUnsafeFail2BanLogPath`, which resets any other stored value to `var/log/adminpasskey_fail2ban.log`, and at runtime a disallowed value also falls back to that default (with a warning in `system.log`). If a fail2ban jail read the old location, point its `logpath` to the new file.
+- Existing trusted-device cookies with path `/` remain until they expire; new ones use the Admin path.
+- **Behaviour change:** *Enable Trusted Devices* is now **off by default**. Installations that never saved this setting stop recognising new trusted devices after upgrading; set it to Yes to keep using them. Existing trusted-device records stay and can be revoked in the grid.
+- When Trusted Devices is enabled, an idle Admin session on a trusted device lasts up to one week by default instead of Magento's Admin Session Lifetime. Set *Admin Session Lifetime on Trusted Devices* to `0` to keep the old behaviour. Installations that had already saved *Enable Trusted Devices = Yes* keep their current session behaviour: the data patch `KeepSessionLifetimeForEnabledTrustedDevices` stores `0` for them, so a longer session is always an explicit choice. A value set in `app/etc/env.php` or `config.php` is not changed by the patch. Make sure your session storage (Redis `max_lifetime`, PHP `session.gc_maxlifetime`) keeps sessions that long, otherwise they still end earlier.
+
 ## [1.1.2] - 2026-12-07
 
 ### Added

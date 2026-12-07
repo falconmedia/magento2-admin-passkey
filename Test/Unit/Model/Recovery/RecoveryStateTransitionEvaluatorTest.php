@@ -9,6 +9,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Recovery;
 
 use FalconMedia\AdminPasskey\Api\Data\RecoveryStateInterface;
 use FalconMedia\AdminPasskey\Model\Recovery\RecoveryStateTransitionEvaluator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,6 +31,7 @@ class RecoveryStateTransitionEvaluatorTest extends TestCase
     /**
      * @dataProvider activeProvider
      */
+    #[DataProvider('activeProvider')]
     public function testIsActive(?string $state, ?string $enabledAt, int $expiry, string $now, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->isActive($state, $enabledAt, $expiry, $now));
@@ -82,6 +84,7 @@ class RecoveryStateTransitionEvaluatorTest extends TestCase
     /**
      * @dataProvider expiredProvider
      */
+    #[DataProvider('expiredProvider')]
     public function testIsExpired(?string $enabledAt, int $expiry, string $now, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->isExpired($enabledAt, $expiry, $now));

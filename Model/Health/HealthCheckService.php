@@ -144,7 +144,8 @@ class HealthCheckService implements HealthCheckServiceInterface
     }
 
     /**
-     * Count currently active lockouts, failing safe to zero.
+     * Count lockouts that currently block, failing safe to zero. Active rows
+     * without a future locked_until only track failed attempts.
      *
      * @return int
      */
@@ -153,6 +154,7 @@ class HealthCheckService implements HealthCheckServiceInterface
         try {
             $searchCriteria = $this->searchCriteriaBuilder
                 ->addFilter(LockoutInterface::STATUS, LockoutInterface::STATUS_ACTIVE)
+                ->addFilter(LockoutInterface::LOCKED_UNTIL, $this->dateTime->gmtDate(), 'gt')
                 ->create();
 
             return $this->lockoutRepository->getList($searchCriteria)->getTotalCount();

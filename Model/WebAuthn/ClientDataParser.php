@@ -57,6 +57,12 @@ class ClientDataParser
             throw new WebAuthnVerificationException(__('The passkey client data is malformed.'));
         }
 
+        // The Admin never embeds the ceremony in a cross-origin iframe, so a
+        // cross-origin (or top-origin carrying) ceremony is always rejected.
+        if (($data['crossOrigin'] ?? false) !== false || array_key_exists('topOrigin', $data)) {
+            throw new WebAuthnVerificationException(__('Cross-origin passkey requests are not allowed.'));
+        }
+
         return [
             'type' => $data['type'],
             'challenge' => $data['challenge'],

@@ -15,6 +15,7 @@ use FalconMedia\AdminPasskey\Model\WebAuthn\RegistrationChallengeServiceInterfac
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\JsonFactory;
+use Magento\Framework\Data\Form\FormKey;
 use Magento\Framework\Data\Form\FormKey\Validator as FormKeyValidator;
 use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Psr\Log\LoggerInterface;
@@ -30,6 +31,9 @@ use Psr\Log\LoggerInterface;
  * Step-up: the admin must re-enter their current password (param "password")
  * before options are issued; a session alone never suffices, so a hijacked
  * session or XSS cannot silently enrol an attacker passkey.
+ *
+ * The password check dispatches admin_user_authenticate_after, which flushes the
+ * form key, so every response carries the new key for the follow-up requests.
  *
  * @internal Admin-only support; not part of a public web API contract.
  */
@@ -64,7 +68,8 @@ class Options extends AbstractPasskeyJsonAction implements HttpPostActionInterfa
         LoggerInterface $appLogger,
         private readonly RegistrationChallengeServiceInterface $registrationChallengeService,
         private readonly ConfigProvider $configProvider,
-        private readonly RegistrationStepUp $stepUp
+        private readonly RegistrationStepUp $stepUp,
+        private readonly FormKey $formKey
     ) {
         parent::__construct($context, $resultJsonFactory, $formKeyValidator, $remoteAddress, $jsonPayload, $appLogger);
     }
@@ -86,12 +91,16 @@ class Options extends AbstractPasskeyJsonAction implements HttpPostActionInterfa
             || !$this->stepUp->authenticate($user, $password, $this->getRemoteIp())
         ) {
             return $this->jsonPayload->error(
-                (string) __('Please confirm your current password to register a passkey.')
+                (string) __('Please confirm your current password to register a passkey.'),
+                ['formKey' => $this->formKey->getFormKey()]
             );
         }
 
         $options = $this->registrationChallengeService->createOptions($adminUserId, $this->getRemoteIp());
 
-        return $this->jsonPayload->success(['publicKey' => $options]);
+        return $this->jsonPayload->success([
+            'publicKey' => $options,
+            'formKey' => $this->formKey->getFormKey(),
+        ]);
     }
 }

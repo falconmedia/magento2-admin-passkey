@@ -24,6 +24,7 @@ interface AuditLoggerInterface
      */
     public const EVENT_PASSKEY_REGISTRATION = 'passkey_registration';
     public const EVENT_PASSKEY_LOGIN = 'passkey_login';
+    public const EVENT_IDENTITY_STEP_UP = 'identity_step_up';
     public const EVENT_PASSWORD_LOGIN = 'password_login';
     public const EVENT_LOGIN_FAILED = 'login_failed';
     public const EVENT_PASSKEY_REVOKE = 'passkey_revoke';

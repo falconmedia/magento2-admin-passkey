@@ -24,6 +24,7 @@ use FalconMedia\AdminPasskey\Model\SecurityScore\SecurityScoreServiceInterface;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\Api\SortOrder;
 use Magento\Framework\Api\SortOrderBuilder;
+use Magento\Framework\Stdlib\DateTime\DateTime;
 
 /**
  * Reads every dashboard metric from the existing module services and packages
@@ -52,7 +53,8 @@ class DashboardMetricsProvider implements DashboardMetricsProviderInterface
         private readonly RecoveryModeServiceInterface $recoveryModeService,
         private readonly SecurityScoreServiceInterface $securityScoreService,
         private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
-        private readonly SortOrderBuilder $sortOrderBuilder
+        private readonly SortOrderBuilder $sortOrderBuilder,
+        private readonly DateTime $dateTime
     ) {
     }
 
@@ -155,12 +157,14 @@ class DashboardMetricsProvider implements DashboardMetricsProviderInterface
     }
 
     /**
-     * Number of currently active lockouts.
+     * Number of lockouts that currently block. Active rows without a future
+     * locked_until only track failed attempts.
      */
     private function countActiveLockouts(): int
     {
         try {
             $this->searchCriteriaBuilder->addFilter(LockoutInterface::STATUS, LockoutInterface::STATUS_ACTIVE);
+            $this->searchCriteriaBuilder->addFilter(LockoutInterface::LOCKED_UNTIL, $this->dateTime->gmtDate(), 'gt');
 
             return $this->lockoutRepository->getList($this->searchCriteriaBuilder->create())->getTotalCount();
         } catch (\Throwable) {

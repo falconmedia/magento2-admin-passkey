@@ -31,8 +31,13 @@ interface AssertionVerificationServiceInterface
      *
      * @param array<string,mixed> $assertionResponse Browser PublicKeyCredential (assertion) payload.
      * @param string|null $remoteIp Optional remote IP for auditing.
+     * @param string $auditEvent Audit event type to record (login or identity step-up).
      * @return AssertionResult The verified result (verified, admin user id, credential id).
      * @throws WebAuthnVerificationException On any validation failure.
      */
-    public function verify(array $assertionResponse, ?string $remoteIp = null): AssertionResult;
+    public function verify(
+        array $assertionResponse,
+        ?string $remoteIp = null,
+        string $auditEvent = \FalconMedia\AdminPasskey\Api\AuditLoggerInterface::EVENT_PASSKEY_LOGIN
+    ): AssertionResult;
 }

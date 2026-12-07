@@ -25,6 +25,7 @@ class AuditEventType implements OptionSourceInterface
         return [
             ['value' => AuditLoggerInterface::EVENT_PASSKEY_REGISTRATION, 'label' => __('Passkey Registration')],
             ['value' => AuditLoggerInterface::EVENT_PASSKEY_LOGIN, 'label' => __('Passkey Login')],
+            ['value' => AuditLoggerInterface::EVENT_IDENTITY_STEP_UP, 'label' => __('Passkey Confirmation')],
             ['value' => AuditLoggerInterface::EVENT_PASSWORD_LOGIN, 'label' => __('Password Login')],
             ['value' => AuditLoggerInterface::EVENT_LOGIN_FAILED, 'label' => __('Login Failed')],
             ['value' => AuditLoggerInterface::EVENT_PASSKEY_REVOKE, 'label' => __('Passkey Revoked')],

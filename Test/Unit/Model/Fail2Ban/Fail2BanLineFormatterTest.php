@@ -95,9 +95,24 @@ class Fail2BanLineFormatterTest extends TestCase
             'passkey'
         );
 
-        // Inner double quotes are stripped, so only the two field delimiters remain:
+        // Inner double quotes are replaced, so only the two field delimiters remain:
         // the username value can never close its own quoted field.
         $this->assertSame(2, substr_count($line, '"'));
         $this->assertStringEndsWith('method=passkey', $line);
+    }
+
+    public function testUserCannotInjectAnIpField(): void
+    {
+        $line = $this->formatter->format(
+            '2026-01-01 10:00:00',
+            'login_failed',
+            '10.0.0.1',
+            'x ip=198.51.100.9 y',
+            null,
+            'password'
+        );
+
+        $this->assertSame(1, substr_count($line, 'ip='));
+        $this->assertStringContainsString('user="x_ip_198.51.100.9_y"', $line);
     }
 }

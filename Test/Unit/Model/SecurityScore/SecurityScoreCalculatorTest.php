@@ -9,6 +9,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\SecurityScore;
 
 use FalconMedia\AdminPasskey\Model\SecurityScore\SecurityScoreCalculator;
 use FalconMedia\AdminPasskey\Model\SecurityScore\SecurityScoreSignals;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -137,6 +138,7 @@ class SecurityScoreCalculatorTest extends TestCase
     /**
      * @dataProvider labelProvider
      */
+    #[DataProvider('labelProvider')]
     public function testLabelBoundaries(int $score, string $expected): void
     {
         $this->assertSame($expected, $this->calculator->label($score));

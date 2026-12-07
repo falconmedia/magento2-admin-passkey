@@ -28,10 +28,10 @@ interface LoginAttemptRecorderInterface
     public const METHOD_PASSWORD = 'password';
 
     /**
-     * Backend auth session data key used to carry the login method across the
-     * native backend_auth_user_login_success event dispatch.
+     * Event data key that marks a backend_auth_user_login_success dispatch as a
+     * passkey login; a dispatch without it is a native password login.
      */
-    public const SESSION_METHOD_KEY = 'adminpasskey_login_method';
+    public const EVENT_METHOD_KEY = 'adminpasskey_login_method';
 
     /**
      * Record a successful login for the given admin user.

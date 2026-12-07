@@ -9,6 +9,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Lockout;
 
 use FalconMedia\AdminPasskey\Api\Data\LockoutInterface;
 use FalconMedia\AdminPasskey\Model\Lockout\LockoutEvaluator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,6 +31,7 @@ class LockoutEvaluatorTest extends TestCase
     /**
      * @dataProvider shouldLockProvider
      */
+    #[DataProvider('shouldLockProvider')]
     public function testShouldLock(int $failed, int $max, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->shouldLock($failed, $max));
@@ -52,6 +54,7 @@ class LockoutEvaluatorTest extends TestCase
     /**
      * @dataProvider bruteForceProvider
      */
+    #[DataProvider('bruteForceProvider')]
     public function testIsBruteForce(int $failed, int $max, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->isBruteForce($failed, $max));
@@ -74,6 +77,7 @@ class LockoutEvaluatorTest extends TestCase
     /**
      * @dataProvider withinWindowProvider
      */
+    #[DataProvider('withinWindowProvider')]
     public function testIsWithinWindow(string $previous, string $now, int $windowMinutes, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->isWithinWindow($previous, $now, $windowMinutes));
@@ -96,6 +100,7 @@ class LockoutEvaluatorTest extends TestCase
     /**
      * @dataProvider currentlyLockedProvider
      */
+    #[DataProvider('currentlyLockedProvider')]
     public function testIsCurrentlyLocked(?string $status, ?string $lockedUntil, string $now, bool $expected): void
     {
         $this->assertSame($expected, $this->evaluator->isCurrentlyLocked($status, $lockedUntil, $now));

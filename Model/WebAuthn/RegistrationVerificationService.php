@@ -42,6 +42,12 @@ use Psr\Log\LoggerInterface;
  */
 class RegistrationVerificationService implements RegistrationVerificationServiceInterface
 {
+    /**
+     * Authenticator transports accepted from the client (WebAuthn AuthenticatorTransport).
+     * Anything else is dropped, which also keeps the stored value within its column.
+     */
+    private const KNOWN_TRANSPORTS = ['usb', 'nfc', 'ble', 'smart-card', 'hybrid', 'internal'];
+
     public function __construct(
         private readonly ChallengeGuard $challengeGuard,
         private readonly ClientDataParser $clientDataParser,
@@ -54,7 +60,8 @@ class RegistrationVerificationService implements RegistrationVerificationService
         private readonly Base64UrlEncoder $base64UrlEncoder,
         private readonly AuditLoggerInterface $auditLogger,
         private readonly Json $json,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly CredentialIdNormalizer $credentialIdNormalizer
     ) {
     }
 
@@ -87,7 +94,7 @@ class RegistrationVerificationService implements RegistrationVerificationService
      */
     private function doVerify(int $adminUserId, array $attestationResponse, ?string $remoteIp): CredentialInterface
     {
-        $credentialId = $this->requireString($attestationResponse, 'id');
+        $credentialId = $this->credentialIdNormalizer->normalize($this->requireString($attestationResponse, 'id'));
         $response = $attestationResponse['response'] ?? null;
         if (!is_array($response)) {
             throw new WebAuthnVerificationException(__('The passkey response is incomplete.'));
@@ -101,6 +108,10 @@ class RegistrationVerificationService implements RegistrationVerificationService
             $clientData['challenge'],
             $adminUserId
         );
+        // A registration challenge is always issued for one admin; never accept an unbound one.
+        if ((int) $challenge->getAdminUserId() !== $adminUserId) {
+            throw new WebAuthnVerificationException(__('The passkey challenge does not match the requested user.'));
+        }
         $this->clientDataParser->assertMatches(
             $clientData,
             ClientDataParser::TYPE_CREATE,
@@ -215,6 +226,9 @@ class RegistrationVerificationService implements RegistrationVerificationService
         if (!$authenticatorData->isUserPresent()) {
             throw new WebAuthnVerificationException(__('User presence was not verified by the authenticator.'));
         }
+        if (!$authenticatorData->hasValidBackupFlags()) {
+            throw new WebAuthnVerificationException(__('The passkey authenticator data is malformed.'));
+        }
         if ($this->configProvider->getUserVerification() === UserVerification::REQUIRED
             && !$authenticatorData->isUserVerified()
         ) {
@@ -325,12 +339,12 @@ class RegistrationVerificationService implements RegistrationVerificationService
 
         $result = [];
         foreach ($transports as $transport) {
-            if (is_string($transport) && $transport !== '') {
-                $result[] = $transport;
+            if (is_string($transport) && in_array($transport, self::KNOWN_TRANSPORTS, true)) {
+                $result[$transport] = $transport;
             }
         }
 
-        return $result;
+        return array_values($result);
     }
 
     /**

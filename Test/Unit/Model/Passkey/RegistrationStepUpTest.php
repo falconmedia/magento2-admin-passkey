@@ -9,7 +9,7 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Passkey;
 
 use FalconMedia\AdminPasskey\Model\Lockout\LockoutManagerInterface;
 use FalconMedia\AdminPasskey\Model\Passkey\RegistrationStepUp;
-use Magento\Backend\Model\Auth\Session as AdminAuthSession;
+use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\Framework\Exception\AuthenticationException;
 use Magento\Framework\Exception\State\UserLockedException;
 use Magento\Framework\Stdlib\DateTime\DateTime;
@@ -35,10 +35,9 @@ class RegistrationStepUpTest extends TestCase
 
     protected function setUp(): void
     {
-        $session = $this->getMockBuilder(AdminAuthSession::class)
+        $session = $this->getMockBuilder(AdminAuthSessionStub::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['getData'])
-            ->addMethods(['setData'])
+            ->onlyMethods(['getData', 'setData'])
             ->getMock();
         $session->method('setData')->willReturnCallback(function (string $key, $value) use ($session) {
             $this->sessionData[$key] = $value;

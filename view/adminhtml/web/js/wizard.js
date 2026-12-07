@@ -213,6 +213,12 @@ define(['jquery'], function ($) {
                 // Never keep the password around longer than the step-up request.
                 $password.val('');
 
+                // The password check rotates the Admin form key server side.
+                if (optionsResponse && optionsResponse.formKey) {
+                    config.formKey = optionsResponse.formKey;
+                    window.FORM_KEY = optionsResponse.formKey;
+                }
+
                 if (!optionsResponse || !optionsResponse.success) {
                     setWaiting(false);
                     setStatus((optionsResponse && optionsResponse.message) || config.labels.registerFailed, true);

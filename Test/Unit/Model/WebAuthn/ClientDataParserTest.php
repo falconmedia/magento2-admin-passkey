@@ -40,6 +40,28 @@ class ClientDataParserTest extends TestCase
         $this->assertSame('https://example.com', $parsed['origin']);
     }
 
+    public function testParseRejectsCrossOrigin(): void
+    {
+        $this->expectException(WebAuthnVerificationException::class);
+        $this->parser->parse((string) json_encode([
+            'type' => 'webauthn.get',
+            'challenge' => 'CHALLENGE',
+            'origin' => 'https://example.com',
+            'crossOrigin' => true,
+        ]));
+    }
+
+    public function testParseRejectsTopOrigin(): void
+    {
+        $this->expectException(WebAuthnVerificationException::class);
+        $this->parser->parse((string) json_encode([
+            'type' => 'webauthn.get',
+            'challenge' => 'CHALLENGE',
+            'origin' => 'https://example.com',
+            'topOrigin' => 'https://evil.example',
+        ]));
+    }
+
     public function testParseRejectsInvalidJson(): void
     {
         $this->expectException(WebAuthnVerificationException::class);

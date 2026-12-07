@@ -65,6 +65,13 @@ class ConfigProvider
     private const PATH_TRUSTED_ENABLED = self::XML_PATH_PREFIX . 'trusted_devices/enabled';
     private const PATH_TRUSTED_LIFETIME_DAYS = self::XML_PATH_PREFIX . 'trusted_devices/lifetime_days';
     private const PATH_TRUSTED_LOGINS_BEFORE_TRUST = self::XML_PATH_PREFIX . 'trusted_devices/successful_logins_before_trust';
+    private const PATH_TRUSTED_SESSION_LIFETIME = self::XML_PATH_PREFIX . 'trusted_devices/session_lifetime_minutes';
+
+    /**
+     * Upper bound for the trusted-device Admin session lifetime: one year, the same
+     * limit Magento uses for its own Admin Session Lifetime.
+     */
+    public const TRUSTED_SESSION_LIFETIME_MAX_MINUTES = 525600;
 
     // Lockout.
     private const PATH_LOCKOUT_ENABLED = self::XML_PATH_PREFIX . 'lockout/enabled';
@@ -300,6 +307,16 @@ class ConfigProvider
     public function getTrustedDeviceLifetimeDays(?int $storeId = null): int
     {
         return $this->int(self::PATH_TRUSTED_LIFETIME_DAYS, $storeId);
+    }
+
+    /**
+     * Admin session lifetime in seconds on a trusted device (0 = use Magento's own lifetime).
+     */
+    public function getTrustedDeviceSessionLifetime(?int $storeId = null): int
+    {
+        $minutes = max(0, $this->int(self::PATH_TRUSTED_SESSION_LIFETIME, $storeId));
+
+        return min($minutes, self::TRUSTED_SESSION_LIFETIME_MAX_MINUTES) * 60;
     }
 
     /**

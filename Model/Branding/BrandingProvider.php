@@ -89,19 +89,25 @@ class BrandingProvider
 
     public function getPrimaryAccentColor(?int $storeId = null): string
     {
-        return $this->resolve(
-            $this->configProvider->getBrandingPrimaryAccentColor($storeId),
-            self::DEFAULT_PRIMARY_COLOR,
-            $storeId
+        return $this->safeColor(
+            $this->resolve(
+                $this->configProvider->getBrandingPrimaryAccentColor($storeId),
+                self::DEFAULT_PRIMARY_COLOR,
+                $storeId
+            ),
+            self::DEFAULT_PRIMARY_COLOR
         );
     }
 
     public function getSecondaryAccentColor(?int $storeId = null): string
     {
-        return $this->resolve(
-            $this->configProvider->getBrandingSecondaryAccentColor($storeId),
-            self::DEFAULT_SECONDARY_COLOR,
-            $storeId
+        return $this->safeColor(
+            $this->resolve(
+                $this->configProvider->getBrandingSecondaryAccentColor($storeId),
+                self::DEFAULT_SECONDARY_COLOR,
+                $storeId
+            ),
+            self::DEFAULT_SECONDARY_COLOR
         );
     }
 
@@ -208,7 +214,27 @@ class BrandingProvider
     }
 
     /**
+     * Return the colour when it is a plain hex colour, otherwise the default.
+     *
+     * @param string $color
+     * @param string $default
+     * @return string
+     */
+    private function safeColor(string $color, string $default): string
+    {
+        // Accent colours end up inside style attributes; only plain hex colours are allowed.
+        return preg_match('/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', trim($color)) === 1
+            ? trim($color)
+            : $default;
+    }
+
+    /**
      * Apply the shared fallback contract to a single scalar value.
+     *
+     * @param string $configured
+     * @param string $default
+     * @param int|null $storeId
+     * @return string
      */
     private function resolve(string $configured, string $default, ?int $storeId): string
     {

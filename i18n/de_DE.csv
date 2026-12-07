@@ -28,7 +28,7 @@
 "Redirect admins without a passkey to the setup wizard after login, respecting recovery exceptions.","Leite Administratoren ohne Passkey nach dem Login zum Einrichtungsassistenten weiter, unter Berücksichtigung von Wiederherstellungsausnahmen."
 "Recommend a Second Passkey","Zweiten Passkey empfehlen"
 "Recommend registering a backup passkey at the end of the setup wizard.","Empfehle am Ende des Einrichtungsassistenten die Registrierung eines Backup-Passkeys."
-"Remember trusted browsers to reduce repeated verification.","Merke vertrauenswürdige Browser, um wiederholte Verifizierungen zu reduzieren."
+"Remember trusted browsers so admins stay signed in longer on their own devices.","Merke vertrauenswürdige Browser, damit Admins auf ihren eigenen Geräten länger angemeldet bleiben."
 "Enable Trusted Devices","Vertrauenswürdige Geräte aktivieren"
 "Trusted Device Lifetime (days)","Gültigkeitsdauer vertrauenswürdiges Gerät (Tage)"
 "Number of days a trusted device remains valid before re-verification is required.","Anzahl der Tage, die ein vertrauenswürdiges Gerät gültig bleibt, bevor eine erneute Verifizierung erforderlich ist."

@@ -10,7 +10,8 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Auth;
 use FalconMedia\AdminPasskey\Model\Auth\AdminSessionCreator;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginGuard;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginRecorder;
-use Magento\Backend\Model\Auth\Session as AdminAuthSession;
+use FalconMedia\AdminPasskey\Model\Login\LoginAttemptRecorderInterface;
+use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
 use Magento\Framework\Event\ManagerInterface as EventManagerInterface;
 use Magento\Framework\Exception\AuthenticationException;
@@ -18,6 +19,7 @@ use Magento\TwoFactorAuth\Api\TfaInterface;
 use Magento\TwoFactorAuth\Api\TfaSessionInterface;
 use Magento\User\Model\User;
 use Magento\User\Model\UserFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -26,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  */
 class AdminSessionCreatorTest extends TestCase
 {
-    private AdminAuthSession&MockObject $authSession;
+    private AdminAuthSessionStub&MockObject $authSession;
 
     private UserFactory&MockObject $userFactory;
 
@@ -46,10 +48,9 @@ class AdminSessionCreatorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->authSession = $this->getMockBuilder(AdminAuthSession::class)
+        $this->authSession = $this->getMockBuilder(AdminAuthSessionStub::class)
             ->disableOriginalConstructor()
-            ->addMethods(['setUser'])
-            ->onlyMethods(['processLogin', 'processLogout'])
+            ->onlyMethods(['setUser', 'processLogin', 'processLogout'])
             ->getMock();
         $this->userFactory = $this->createMock(UserFactory::class);
         $this->eventManager = $this->createMock(EventManagerInterface::class);
@@ -69,6 +70,47 @@ class AdminSessionCreatorTest extends TestCase
             $this->loginGuard,
             $this->loginRecorder
         );
+    }
+
+    /**
+     * @return array<string,array{0:string,1:bool}>
+     */
+    public static function redirectProvider(): array
+    {
+        return [
+            'admin page' => ['https://shop.example/admin/sales/order/', true],
+            'admin root' => ['https://shop.example/admin/', true],
+            'other host' => ['https://evil.example/admin/', false],
+            'host prefix trick' => ['https://shop.example.evil.example/admin/', false],
+            'userinfo trick' => ['https://shop.example@evil.example/admin/', false],
+            'scheme downgrade' => ['http://shop.example/admin/', false],
+            'other port' => ['https://shop.example:8443/admin/', false],
+            'outside admin path' => ['https://shop.example/customer/account/', false],
+            'backslash' => ['https://shop.example/admin/\\evil.example', false],
+            'dot segments' => ['https://shop.example/admin/../customer/', false],
+            'encoded dot segments' => ['https://shop.example/admin/%2e%2e/customer/', false],
+            'mixed encoded dot segments' => ['https://shop.example/admin/%2E./customer/', false],
+            'admin prefix lookalike' => ['https://shop.example/adminx/', false],
+            'newline' => ["https://shop.example/admin/\nfoo", false],
+            'relative' => ['/admin/', false],
+            'javascript' => ['javascript:alert(1)', false],
+        ];
+    }
+
+    /**
+     * @dataProvider redirectProvider
+     */
+    #[DataProvider('redirectProvider')]
+    public function testResolveRedirectUrlOnlyAllowsAdminUrls(string $url, bool $allowed): void
+    {
+        $this->backendUrl->method('getBaseUrl')->willReturn('https://shop.example/');
+        $this->backendUrl->method('getAreaFrontName')->willReturn('admin');
+        $this->backendUrl->method('getStartupPageUrl')->willReturn('admin/dashboard');
+        $this->backendUrl->method('getUrl')->willReturn('https://shop.example/admin/dashboard/');
+
+        $resolved = $this->adminSessionCreator->resolveRedirectUrl($url);
+
+        $this->assertSame($allowed ? $url : 'https://shop.example/admin/dashboard/', $resolved);
     }
 
     public function testUserVerifiedLoginGrantsTfaAccessWhenTwoFactorAuthIsEnabled(): void
@@ -93,7 +135,10 @@ class AdminSessionCreatorTest extends TestCase
         $this->tfaSession->expects($this->once())->method('grantAccess');
 
         $this->eventManager->expects($this->once())->method('dispatch')
-            ->with('backend_auth_user_login_success', ['user' => $user]);
+            ->with('backend_auth_user_login_success', [
+                'user' => $user,
+                LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+            ]);
 
         $this->adminSessionCreator->login(42, true);
     }
@@ -105,7 +150,10 @@ class AdminSessionCreatorTest extends TestCase
         $this->authSession->expects($this->once())->method('processLogin');
         $this->tfaSession->expects($this->never())->method('grantAccess');
         $this->eventManager->expects($this->once())->method('dispatch')
-            ->with('backend_auth_user_login_success', ['user' => $user]);
+            ->with('backend_auth_user_login_success', [
+                'user' => $user,
+                LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+            ]);
 
         $this->adminSessionCreator->login(42, false);
     }
@@ -178,7 +226,10 @@ class AdminSessionCreatorTest extends TestCase
         $this->tfaSession->expects($this->never())->method('grantAccess');
 
         $this->eventManager->expects($this->once())->method('dispatch')
-            ->with('backend_auth_user_login_success', ['user' => $user]);
+            ->with('backend_auth_user_login_success', [
+                'user' => $user,
+                LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
+            ]);
 
         $this->adminSessionCreator->login(7, true);
     }
