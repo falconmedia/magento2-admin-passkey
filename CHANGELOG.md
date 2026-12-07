@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
 ### Security
 
 - **Fail2Ban log path restricted to `var/log/*.log`.** Before, the path could point anywhere below the Magento root (for example `pub/x.php`) while the submitted username was written almost verbatim, so an admin with only configuration rights could plant PHP code via a failed login. The path is now validated on save and at write time, and the username in the log line is reduced to a safe character set so it can no longer inject an extra `ip=` field for fail2ban.
@@ -126,7 +128,8 @@ Initial release — enterprise Magento 2 Admin security suite:
 - CLI commands (`adminpasskey:*`)
 - Admin reports and system menu pages
 
-[Unreleased]: https://github.com/falconmedia/magento2-admin-passkey/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/falconmedia/magento2-admin-passkey/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.2.0
 [1.1.2]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.2
 [1.1.1]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.1
 [1.1.0]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.0
