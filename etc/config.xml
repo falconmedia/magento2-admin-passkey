@@ -17,6 +17,7 @@
                 <passkey_first_login>1</passkey_first_login>
                 <password_fallback_enabled>1</password_fallback_enabled>
                 <two_fa_fallback_enabled>1</two_fa_fallback_enabled>
+                <passkey_skips_two_fa>always</passkey_skips_two_fa>
             </authentication_policy>
             <!-- Login design copy fields ship empty: the templates fall back to
                  their translatable __() defaults when a field is left blank. Only

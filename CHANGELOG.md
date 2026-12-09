@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Skip Magento 2FA after Passkey Login** setting (Authentication Policy) with the options Always, Only with PIN or Biometrics, and Never. The default is Always, so a passkey login no longer asks for the Magento 2FA code.
+
+### Fixed
+
+- A passkey login with a password manager passkey (for example Dashlane) that does not report user verification was followed by the Magento 2FA code. With the default policy it now skips 2FA like any other passkey.
+
 ## [1.2.0] - 2026-12-07
 
 ### Security

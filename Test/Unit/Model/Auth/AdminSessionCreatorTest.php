@@ -10,6 +10,8 @@ namespace FalconMedia\AdminPasskey\Test\Unit\Model\Auth;
 use FalconMedia\AdminPasskey\Model\Auth\AdminSessionCreator;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginGuard;
 use FalconMedia\AdminPasskey\Model\Auth\NativeLoginRecorder;
+use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
+use FalconMedia\AdminPasskey\Model\Config\Source\PasskeyTwoFaPolicy;
 use FalconMedia\AdminPasskey\Model\Login\LoginAttemptRecorderInterface;
 use FalconMedia\AdminPasskey\Test\Unit\Stub\AdminAuthSessionStub;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
@@ -24,7 +26,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Unit coverage for passkey session creation, native auth checks and the UV-gated 2FA bypass.
+ * Unit coverage for passkey session creation, native auth checks and the passkey 2FA policy.
  */
 class AdminSessionCreatorTest extends TestCase
 {
@@ -44,6 +46,8 @@ class AdminSessionCreatorTest extends TestCase
 
     private NativeLoginRecorder&MockObject $loginRecorder;
 
+    private ConfigProvider&MockObject $configProvider;
+
     private AdminSessionCreator $adminSessionCreator;
 
     protected function setUp(): void
@@ -59,6 +63,7 @@ class AdminSessionCreatorTest extends TestCase
         $this->tfaSession = $this->createMock(TfaSessionInterface::class);
         $this->loginGuard = $this->createMock(NativeLoginGuard::class);
         $this->loginRecorder = $this->createMock(NativeLoginRecorder::class);
+        $this->configProvider = $this->createMock(ConfigProvider::class);
 
         $this->adminSessionCreator = new AdminSessionCreator(
             $this->authSession,
@@ -68,7 +73,8 @@ class AdminSessionCreatorTest extends TestCase
             $this->tfa,
             $this->tfaSession,
             $this->loginGuard,
-            $this->loginRecorder
+            $this->loginRecorder,
+            $this->configProvider
         );
     }
 
@@ -143,9 +149,11 @@ class AdminSessionCreatorTest extends TestCase
         $this->adminSessionCreator->login(42, true);
     }
 
-    public function testLoginWithoutUserVerificationKeepsMagentoTwoFactorAuth(): void
+    public function testLoginWithoutUserVerificationKeepsMagentoTwoFactorAuthWhenPolicyRequiresIt(): void
     {
         $user = $this->activeUser(42);
+        $this->configProvider->method('getPasskeyTwoFaPolicy')->willReturn(PasskeyTwoFaPolicy::USER_VERIFIED);
+        $this->tfa->method('isEnabled')->willReturn(true);
 
         $this->authSession->expects($this->once())->method('processLogin');
         $this->tfaSession->expects($this->never())->method('grantAccess');
@@ -156,6 +164,39 @@ class AdminSessionCreatorTest extends TestCase
             ]);
 
         $this->adminSessionCreator->login(42, false);
+    }
+
+    /**
+     * @return array<string,array{0:string,1:bool,2:bool}>
+     */
+    public static function twoFaPolicyProvider(): array
+    {
+        return [
+            'always, no UV' => [PasskeyTwoFaPolicy::ALWAYS, false, true],
+            'always, UV' => [PasskeyTwoFaPolicy::ALWAYS, true, true],
+            'unset falls back to always' => ['', false, true],
+            'user verified, UV' => [PasskeyTwoFaPolicy::USER_VERIFIED, true, true],
+            'user verified, no UV' => [PasskeyTwoFaPolicy::USER_VERIFIED, false, false],
+            'never, UV' => [PasskeyTwoFaPolicy::NEVER, true, false],
+        ];
+    }
+
+    /**
+     * @dataProvider twoFaPolicyProvider
+     */
+    #[DataProvider('twoFaPolicyProvider')]
+    public function testTwoFaPolicyDecidesWhetherPasskeyGrantsTfaAccess(
+        string $policy,
+        bool $userVerified,
+        bool $granted
+    ): void {
+        $this->activeUser(42);
+        $this->configProvider->method('getPasskeyTwoFaPolicy')->willReturn($policy);
+        $this->tfa->method('isEnabled')->willReturn(true);
+
+        $this->tfaSession->expects($granted ? $this->once() : $this->never())->method('grantAccess');
+
+        $this->adminSessionCreator->login(42, $userVerified);
     }
 
     public function testGuardRejectionPreventsSession(): void

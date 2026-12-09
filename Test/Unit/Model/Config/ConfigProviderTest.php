@@ -238,6 +238,22 @@ class ConfigProviderTest extends TestCase
         $this->assertSame('', $this->configProvider->getBrandingCompanyName());
     }
 
+    public function testPasskeyTwoFaPolicyReadsConfiguredValue(): void
+    {
+        $this->scopeConfig->method('getValue')
+            ->with(self::PREFIX . 'authentication_policy/passkey_skips_two_fa')
+            ->willReturn('never');
+
+        $this->assertSame('never', $this->configProvider->getPasskeyTwoFaPolicy());
+    }
+
+    public function testPasskeyTwoFaPolicyDefaultsToAlways(): void
+    {
+        $this->scopeConfig->method('getValue')->willReturn(null);
+
+        $this->assertSame('always', $this->configProvider->getPasskeyTwoFaPolicy());
+    }
+
     public function testStoreScopeIsForwardedForFlags(): void
     {
         $this->scopeConfig->expects($this->once())
