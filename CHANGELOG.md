@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-10
+
 ### Added
 
 - **Skip Magento 2FA after Passkey Login** setting (Authentication Policy) with the options Always, Only with PIN or Biometrics, and Never. The default is Always, so a passkey login no longer asks for the Magento 2FA code.
@@ -136,7 +138,8 @@ Initial release — enterprise Magento 2 Admin security suite:
 - CLI commands (`adminpasskey:*`)
 - Admin reports and system menu pages
 
-[Unreleased]: https://github.com/falconmedia/magento2-admin-passkey/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/falconmedia/magento2-admin-passkey/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.2.1
 [1.2.0]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.2.0
 [1.1.2]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.2
 [1.1.1]: https://github.com/falconmedia/magento2-admin-passkey/releases/tag/v1.1.1
