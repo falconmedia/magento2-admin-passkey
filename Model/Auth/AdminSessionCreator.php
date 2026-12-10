@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace FalconMedia\AdminPasskey\Model\Auth;
 
+use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
+use FalconMedia\AdminPasskey\Model\Config\Source\PasskeyTwoFaPolicy;
 use FalconMedia\AdminPasskey\Model\Login\LoginAttemptRecorderInterface;
 use Magento\Backend\Model\Auth\Session as AdminAuthSession;
 use Magento\Backend\Model\UrlInterface as BackendUrlInterface;
@@ -31,10 +33,10 @@ use Magento\User\Model\UserFactory;
  *    flags an expired password and registers the Magento_Security admin session
  *    (admin_user_session) including "terminate other sessions".
  *
- * A passkey only replaces Magento 2FA ({@see TfaSessionInterface::grantAccess()})
- * when the authenticator performed user verification (PIN/biometrics). Without
- * UV the passkey is a single possession factor and the native 2FA challenge
- * follows on the next request, exactly as for password login.
+ * Whether a passkey replaces Magento 2FA ({@see TfaSessionInterface::grantAccess()})
+ * follows the "Skip Magento 2FA after Passkey Login" policy: always, only when the
+ * authenticator performed user verification (PIN/biometrics), or never. When it
+ * does not, the native 2FA challenge follows on the next request.
  *
  * @internal Admin-only support; not part of a public web API contract.
  */
@@ -48,7 +50,8 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
         private readonly TfaInterface $tfa,
         private readonly TfaSessionInterface $tfaSession,
         private readonly NativeLoginGuard $loginGuard,
-        private readonly NativeLoginRecorder $loginRecorder
+        private readonly NativeLoginRecorder $loginRecorder,
+        private readonly ConfigProvider $configProvider
     ) {
     }
 
@@ -83,9 +86,7 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
             );
         }
 
-        // A user-verified passkey is multi-factor and satisfies Magento 2FA for
-        // this session only. Without UV the native 2FA challenge still applies.
-        if ($userVerified && $this->tfa->isEnabled()) {
+        if ($this->tfa->isEnabled() && $this->passkeySatisfiesTwoFa($userVerified)) {
             $this->tfaSession->grantAccess();
         }
 
@@ -93,6 +94,21 @@ class AdminSessionCreator implements AdminSessionCreatorInterface
             'user' => $user,
             LoginAttemptRecorderInterface::EVENT_METHOD_KEY => LoginAttemptRecorderInterface::METHOD_PASSKEY,
         ]);
+    }
+
+    /**
+     * Whether this passkey login replaces Magento 2FA for the current session.
+     *
+     * @param bool $userVerified
+     * @return bool
+     */
+    private function passkeySatisfiesTwoFa(bool $userVerified): bool
+    {
+        return match ($this->configProvider->getPasskeyTwoFaPolicy()) {
+            PasskeyTwoFaPolicy::NEVER => false,
+            PasskeyTwoFaPolicy::USER_VERIFIED => $userVerified,
+            default => true,
+        };
     }
 
     /**

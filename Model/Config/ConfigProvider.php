@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace FalconMedia\AdminPasskey\Model\Config;
 
+use FalconMedia\AdminPasskey\Model\Config\Source\PasskeyTwoFaPolicy;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Store\Model\ScopeInterface;
 
@@ -28,6 +29,7 @@ class ConfigProvider
     private const PATH_AUTH_PASSKEY_FIRST = self::XML_PATH_PREFIX . 'authentication_policy/passkey_first_login';
     private const PATH_AUTH_PASSWORD_FALLBACK = self::XML_PATH_PREFIX . 'authentication_policy/password_fallback_enabled';
     private const PATH_AUTH_TWO_FA_FALLBACK = self::XML_PATH_PREFIX . 'authentication_policy/two_fa_fallback_enabled';
+    private const PATH_AUTH_PASSKEY_SKIPS_TWO_FA = self::XML_PATH_PREFIX . 'authentication_policy/passkey_skips_two_fa';
 
     // Login page design.
     private const PATH_LOGIN_DESIGN_LAYOUT = self::XML_PATH_PREFIX . 'login_design/layout';
@@ -215,6 +217,15 @@ class ConfigProvider
     public function isTwoFaFallbackEnabled(?int $storeId = null): bool
     {
         return $this->flag(self::PATH_AUTH_TWO_FA_FALLBACK, $storeId);
+    }
+
+    /**
+     * When a passkey login skips Magento 2FA (always|user_verified|never).
+     */
+    public function getPasskeyTwoFaPolicy(?int $storeId = null): string
+    {
+        $value = $this->string(self::PATH_AUTH_PASSKEY_SKIPS_TWO_FA, $storeId);
+        return $value !== '' ? $value : PasskeyTwoFaPolicy::ALWAYS;
     }
 
     // endregion

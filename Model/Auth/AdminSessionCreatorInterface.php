@@ -32,8 +32,8 @@ interface AdminSessionCreatorInterface
      * ACL reload, secret URL renewal), records the login, registers the
      * Magento_Security admin session and dispatches backend_auth_user_login_success.
      *
-     * Magento 2FA is only satisfied by the passkey when $userVerified is true
-     * (authenticator UV flag); otherwise the native 2FA challenge still follows.
+     * Whether the passkey satisfies Magento 2FA follows the configured
+     * passkey 2FA policy; $userVerified decides it for the "PIN or biometrics" option.
      *
      * @param int $adminUserId Verified Magento admin user id.
      * @param bool $userVerified Whether the assertion carried the UV flag.

@@ -27,10 +27,19 @@ login page): a direct POST to the native Admin login fails with
 
 When **Yes**, Magento Two-Factor Authentication is required after a successful username/password login.
 
-**Important:** A passkey only replaces Magento 2FA when the authenticator performed
-*user verification* (PIN, fingerprint, face). Such a passkey is two factors in one
-(possession + knowledge/biometrics). A security key without PIN or biometrics only
-proves possession; after such a login Magento 2FA still follows. Set
+### Skip Magento 2FA after passkey login
+
+Decides whether Magento 2FA is asked after a successful passkey login.
+
+| Option | Effect |
+|--------|--------|
+| **Always** (default) | A passkey login never asks for the Magento 2FA code. |
+| **Only with PIN or Biometrics** | 2FA is skipped only when the authenticator performed *user verification* (PIN, fingerprint, face). Passkeys from password managers such as Dashlane, and security keys without PIN, often do not report that check and still get 2FA. |
+| **Never** | Magento 2FA always follows a passkey login. |
+
+A user-verified passkey is two factors in one (possession + knowledge/biometrics).
+A passkey without user verification only proves possession. Choose **Only with PIN
+or Biometrics** when that difference matters, or set
 [User Verification](webauthn.md) to **Required** to reject those authenticators
 altogether.
 
@@ -38,8 +47,8 @@ altogether.
 
 | Method | Username | Password | Magento 2FA |
 |--------|----------|----------|-------------|
-| Passkey with user verification | Not required | Not required | Skipped |
-| Passkey without user verification | Not required | Not required | Required (if Magento 2FA is enabled) |
+| Passkey with user verification | Not required | Not required | Skipped, unless the 2FA policy is **Never** |
+| Passkey without user verification | Not required | Not required | Skipped with **Always**, otherwise required |
 | Password fallback | Required | Required | Required (if enabled) |
 
 Passkey login applies the same account checks as a password login: inactive,

@@ -35,7 +35,7 @@ Three visual layouts are available. See the dedicated pages for configuration an
 1. Open the Admin URL (`/admin` or your custom admin path).
 2. On the **Passkey** tab (Spotlight) or passkey button (Split Console / Image Deck), click **Continue with passkey** (or the configured label).
 3. Complete the browser or OS WebAuthn prompt (Touch ID, Face ID, Windows Hello, security key, etc.).
-4. You are signed in — Magento 2FA is **not** required after a successful passkey login.
+4. You are signed in. By default Magento 2FA is **not** required after a passkey login; see [Skip Magento 2FA after passkey login](authentication-policy.md#skip-magento-2fa-after-passkey-login).
 
 No username is required when discoverable passkeys are enabled ([WebAuthn](webauthn.md) → Resident Key: Preferred or Required).
 
