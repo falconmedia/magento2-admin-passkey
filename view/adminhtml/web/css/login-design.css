@@ -111,7 +111,7 @@ body.adminpasskey-login .login-content {
 body.adminpasskey-login .login-header,
 body.adminpasskey-login .login-footer,
 body.adminpasskey-login .page-wrapper > .page-main-actions,
-body.adminpasskey-login .page-wrapper .messages {
+body.adminpasskey-login .login-content > .messages {
     display: none;
 }
 
@@ -335,6 +335,20 @@ body.adminpasskey-login input:focus-visible {
 
 .adminpasskey-login__toggle-password.is-revealed .apk-icon--eye-off {
     display: block;
+}
+
+.adminpasskey-login__messages .message {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--apk-accent);
+    border-radius: 10px;
+    background: var(--apk-surface);
+    color: var(--apk-text);
+    font: 500 12.5px/1.45 Inter, system-ui, sans-serif;
+}
+
+.adminpasskey-login__messages .message::before {
+    display: none;
 }
 
 .adminpasskey-login__twofa-note {

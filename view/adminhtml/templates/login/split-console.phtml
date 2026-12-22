@@ -79,6 +79,8 @@ $iconChevron = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stro
                 <p class="adminpasskey-login-page__status adminpasskey-login__status" aria-live="polite"></p>
             <?php endif; ?>
 
+            <?= /* @noEscape */ $block->getLoginMessagesHtml() ?>
+
             <?php if ($block->isPasskeyLoginEnabled() && $block->isPasswordFallbackEnabled()): ?>
                 <div class="adminpasskey-login-page__divider">
                     <span><?= $escaper->escapeHtml(__('or use your credentials')) ?></span>
