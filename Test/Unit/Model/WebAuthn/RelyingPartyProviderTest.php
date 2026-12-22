@@ -26,6 +26,7 @@ class RelyingPartyProviderTest extends TestCase
     /** @var ScopeConfigInterface&MockObject */
     private ScopeConfigInterface $scopeConfig;
 
+    /** @var RelyingPartyProvider */
     private RelyingPartyProvider $provider;
 
     protected function setUp(): void

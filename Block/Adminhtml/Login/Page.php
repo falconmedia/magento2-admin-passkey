@@ -331,7 +331,7 @@ class Page extends Template
     }
 
     /**
-     * Render the session messages (failed login, lockout) inside the custom login card.
+     * Render the session messages (failed login, lockout, reset notice) inside the custom login card.
      *
      * The native messages container stays hidden behind the full-screen design, so the
      * same block is rendered again where the admin can see it.
@@ -339,8 +339,14 @@ class Page extends Template
     public function getLoginMessagesHtml(): string
     {
         $messages = $this->getLayout()->getBlock('messages');
+        $html = $messages ? trim((string) $messages->toHtml()) : '';
+        if ($html === '' || !str_contains($html, 'message-')) {
+            return '';
+        }
 
-        return $messages ? (string) $messages->toHtml() : '';
+        $role = str_contains($html, 'message-error') ? 'alert' : 'status';
+
+        return '<div class="adminpasskey-login__messages" role="' . $role . '">' . $html . '</div>';
     }
 
     /**

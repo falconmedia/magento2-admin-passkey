@@ -105,7 +105,7 @@ class RelyingPartyProvider
         try {
             $store = $this->storeManager->getStore(Store::ADMIN_CODE);
             if ($store instanceof Store) {
-                return (string) $store->getBaseUrl(UrlInterface::URL_TYPE_WEB, true);
+                return (string) $store->getBaseUrl(UrlInterface::URL_TYPE_WEB);
             }
         } catch (\Throwable) {
             return '';

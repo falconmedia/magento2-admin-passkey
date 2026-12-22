@@ -46,6 +46,8 @@ $iconLock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
             </span>
         </div>
 
+        <?= /* @noEscape */ $block->getLoginMessagesHtml() ?>
+
         <?php if ($block->isPasskeyLoginEnabled() && $block->isPasswordFallbackEnabled()): ?>
             <div class="adminpasskey-login-page__tabs" role="tablist">
                 <button type="button"
