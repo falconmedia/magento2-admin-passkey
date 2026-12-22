@@ -498,7 +498,7 @@
 "Enable Magento 2FA for Password Login","Enable Magento 2FA for Password Login"
 "Login Page Design","Login Page Design"
 "Choose the Admin login page layout. Copy fields for the selected layout appear in the subsections below.","Choose the Admin login page layout. Copy fields for the selected layout appear in the subsections below."
-"Spotlight is the default passkey-first card. Split Console and Command Deck show a branded side panel.","Spotlight is the default passkey-first card. Split Console and Command Deck show a branded side panel."
+"Split Console is the default: a branded side panel next to the sign-in panel. Spotlight is a centered passkey-first card and Image Deck shows a stage panel.","Split Console is the default: a branded side panel next to the sign-in panel. Spotlight is a centered passkey-first card and Image Deck shows a stage panel."
 "Spotlight Layout Content","Spotlight Layout Content"
 "Text and trust badges for the centered Spotlight login card.","Text and trust badges for the centered Spotlight login card."
 "Environment Badge","Environment Badge"

@@ -25,8 +25,8 @@ Magento 2 Admin security suite with WebAuthn passkey login, password and Magento
 |-------|-------------|
 | [Authentication policy](authentication-policy.md) | Passkey-first, password fallback, 2FA interaction |
 | [Login page design](login-page-design.md) | Layout selection, shared copy fields, layout subsections |
-| [Spotlight layout](spotlight-layout.md) | Default centered card layout |
-| [Split Console layout](split-console-layout.md) | Branded side panel with credentials form |
+| [Spotlight layout](spotlight-layout.md) | Centered card layout |
+| [Split Console layout](split-console-layout.md) | Default: branded side panel with credentials form |
 | [Image Deck layout](image-deck-layout.md) | Stage panel with custom background art |
 | [Admin login](admin-login.md) | End-user login experience (all layouts) |
 | [WebAuthn](webauthn.md) | Relying party and ceremony settings |
