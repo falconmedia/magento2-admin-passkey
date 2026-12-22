@@ -241,9 +241,9 @@ class Page extends Template
         }
 
         return match ($this->configProvider->getLoginDesignLayout()) {
-            LoginDesignLayout::SPLIT_CONSOLE => 'FalconMedia_AdminPasskey::login/split-console.phtml',
+            LoginDesignLayout::SPOTLIGHT => 'FalconMedia_AdminPasskey::login/spotlight.phtml',
             LoginDesignLayout::COMMAND_DECK => 'FalconMedia_AdminPasskey::login/command-deck.phtml',
-            default => 'FalconMedia_AdminPasskey::login/spotlight.phtml',
+            default => 'FalconMedia_AdminPasskey::login/split-console.phtml',
         };
     }
 

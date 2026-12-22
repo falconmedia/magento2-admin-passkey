@@ -10,8 +10,8 @@ Choose the Admin login page layout and configure copy fields shared across all l
 
 | Layout | Description | Layout-specific subsection |
 |--------|-------------|---------------------------|
-| **Spotlight** (default) | Centered passkey-first card | — *(no extra subsection)* |
-| **Split Console** | Branded left rail + sign-in panel | Split Console Layout Content |
+| **Spotlight** | Centered passkey-first card | — *(no extra subsection)* |
+| **Split Console** (default) | Branded left rail + sign-in panel | Split Console Layout Content |
 | **Image Deck** | Stage panel with uploadable background art | Image Deck Layout Content |
 
 ## Shared fields
@@ -49,7 +49,7 @@ All layouts support light, dark, and system theme modes. Admins can switch via t
 
 ## Related topics
 
-- [Spotlight layout](spotlight-layout.md) — default centered card
+- [Spotlight layout](spotlight-layout.md) — centered card
 - [Split Console layout](split-console-layout.md) — branded side rail
 - [Image Deck layout](image-deck-layout.md) — custom stage artwork
 - [White label & branding](white-label-branding.md) — global accent colours and logo

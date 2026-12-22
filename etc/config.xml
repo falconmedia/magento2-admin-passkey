@@ -23,7 +23,7 @@
                  their translatable __() defaults when a field is left blank. Only
                  the layout selector keeps a default. -->
             <login_design>
-                <layout>spotlight</layout>
+                <layout>split_console</layout>
             </login_design>
             <webauthn>
                 <relying_party_name>Falcon Media - Magento2 AdminPasskey</relying_party_name>

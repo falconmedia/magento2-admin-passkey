@@ -8,6 +8,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [1.2.2] - 2026-12-22
 
+### Changed
+
+- The default login layout is now Split Console instead of Spotlight. A layout saved in the configuration is kept.
+
 ### Fixed
 
 - Passkey registration failed in a multi-website install whose default store view runs on another domain than the Admin: the relying party id was taken from the default store view. It now comes from the Admin base URL (or the custom Admin URL).

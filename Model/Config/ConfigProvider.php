@@ -707,7 +707,7 @@ class ConfigProvider
     {
         $value = $this->string(self::PATH_LOGIN_DESIGN_LAYOUT, $storeId);
 
-        return $value !== '' ? $value : \FalconMedia\AdminPasskey\Model\Config\Source\LoginDesignLayout::SPOTLIGHT;
+        return $value !== '' ? $value : \FalconMedia\AdminPasskey\Model\Config\Source\LoginDesignLayout::SPLIT_CONSOLE;
     }
 
     public function getLoginEnvironmentBadge(?int $storeId = null): string
