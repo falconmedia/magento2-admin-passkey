@@ -8,6 +8,8 @@ declare(strict_types=1);
 namespace FalconMedia\AdminPasskey\Model\WebAuthn;
 
 use FalconMedia\AdminPasskey\Model\Config\ConfigProvider;
+use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\UrlInterface;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 
@@ -15,16 +17,20 @@ use Magento\Store\Model\StoreManagerInterface;
  * Resolves the effective WebAuthn relying party identity (rpId, name, origin).
  *
  * Configured values win; when a value is left empty the rpId/origin are derived
- * from the store base URL so a correct default works out of the box. rpId and
+ * from the Admin base URL so a correct default works out of the box. rpId and
  * origin are validated during verification (workflow Step 10).
  *
  * @internal Admin-only WebAuthn support; not part of a public web API contract.
  */
 class RelyingPartyProvider
 {
+    private const XML_PATH_USE_CUSTOM_ADMIN_URL = 'admin/url/use_custom';
+    private const XML_PATH_CUSTOM_ADMIN_URL = 'admin/url/custom';
+
     public function __construct(
         private readonly ConfigProvider $configProvider,
-        private readonly StoreManagerInterface $storeManager
+        private readonly StoreManagerInterface $storeManager,
+        private readonly ScopeConfigInterface $scopeConfig
     ) {
     }
 
@@ -82,14 +88,24 @@ class RelyingPartyProvider
     }
 
     /**
-     * Base URL used to derive rpId/origin when they are not explicitly configured.
+     * Base URL of the Admin, where every ceremony runs.
+     *
+     * The admin store is used because getStore() resolves to the default store view,
+     * whose domain differs from the Admin domain in a multi-website setup.
      */
     private function getBaseUrl(): string
     {
+        if ($this->scopeConfig->isSetFlag(self::XML_PATH_USE_CUSTOM_ADMIN_URL)) {
+            $custom = (string) $this->scopeConfig->getValue(self::XML_PATH_CUSTOM_ADMIN_URL);
+            if ($custom !== '') {
+                return $custom;
+            }
+        }
+
         try {
-            $store = $this->storeManager->getStore();
+            $store = $this->storeManager->getStore(Store::ADMIN_CODE);
             if ($store instanceof Store) {
-                return (string) $store->getBaseUrl();
+                return (string) $store->getBaseUrl(UrlInterface::URL_TYPE_WEB, true);
             }
         } catch (\Throwable) {
             return '';

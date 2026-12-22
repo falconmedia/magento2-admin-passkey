@@ -240,9 +240,12 @@ define(['jquery'], function ($) {
                     }
 
                     setStatus((verifyResponse && verifyResponse.message) || config.labels.registerFailed, true);
-                }).catch(function () {
+                }).catch(function (error) {
                     setWaiting(false);
-                    setStatus(config.labels.registerFailed, true);
+                    setStatus(
+                        config.labels.registerFailed + (error && error.name ? ' (' + error.name + ')' : ''),
+                        true
+                    );
                 });
             }).fail(function () {
                 $password.val('');

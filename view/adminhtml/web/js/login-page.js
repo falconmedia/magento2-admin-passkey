@@ -131,7 +131,9 @@ define(['jquery'], function ($) {
             activateView($(this).data('view'));
         });
 
-        if (config.defaultView === 'passkey' && config.passkeyEnabled) {
+        if ($root.find('.adminpasskey-login__messages .message').length) {
+            activateView('password');
+        } else if (config.defaultView === 'passkey' && config.passkeyEnabled) {
             activateView('passkey');
         } else {
             activateView('password');

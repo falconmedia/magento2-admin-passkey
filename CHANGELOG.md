@@ -6,6 +6,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-22
+
+### Fixed
+
+- Passkey registration failed in a multi-website install whose default store view runs on another domain than the Admin: the relying party id was taken from the default store view. It now comes from the Admin base URL (or the custom Admin URL).
+- A failed password login (wrong password, lockout) on the custom login designs showed no message and only reloaded the page. The message now shows in the login card and the password tab opens.
+- The "Forgot?" link on the custom login designs was a dead `#` link. It now opens the Admin password reset page.
+- A failed passkey registration now shows the browser error name next to the generic message.
+
 ## [1.2.1] - 2026-12-10
 
 ### Added
